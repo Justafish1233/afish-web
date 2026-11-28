@@ -15,7 +15,7 @@ work:
   - id: work-kurasushi
     order: 1
     period: 20260622-now
-    title: 藏壽司白帽
+    title: 藏壽司外場
 
 clubs:
   - id: club-aiesec
