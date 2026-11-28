@@ -646,16 +646,16 @@ h3 {
   border-left: 1px solid var(--line);
 }
 
-.timeline li {
+.timeline > li {
   position: relative;
   padding-bottom: 2.25rem;
 }
 
-.timeline li:last-child {
+.timeline > li:last-child {
   padding-bottom: 0;
 }
 
-.timeline li::before {
+.timeline > li::before {
   content: "";
   position: absolute;
   left: calc(-1.75rem - 4.5px);
@@ -680,6 +680,20 @@ h3 {
 .timeline .muted {
   color: var(--muted);
   margin: 0 0 0.5rem;
+}
+
+.timeline-details {
+  margin: 0.35rem 0 0;
+  padding-left: 1.25rem;
+  color: var(--muted);
+}
+
+.timeline-details li + li {
+  margin-top: 0.25rem;
+}
+
+.timeline-details li::marker {
+  color: var(--accent);
 }
 
 .skill-list {

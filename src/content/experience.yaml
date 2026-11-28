@@ -1,3 +1,48 @@
-work: []
-education: []
+education:
+  - id: edu-fju
+    order: 1
+    title: 天主教輔仁大學
+    details:
+      - 大一新生努力翻滾中...
+  - id: edu-ymsh
+    order: 2
+    title: 北市陽明高中
+    details:
+      - 木棉花使節團6th 活動長
+      - 繁星24%
+
+work:
+  - id: work-kurasushi
+    order: 1
+    period: 20260622-now
+    title: 藏壽司白帽
+
+clubs:
+  - id: club-aiesec
+    order: 1
+    title: 國際商管學生會AEISEC
+    details:
+      - EWA member
+  - id: club-kapok
+    order: 2
+    title: 木棉花使節團5th+6th
+    details:
+      - 2024TISF國際科展-盧森堡接待
+      - 2025TISF國際科展-菲律賓接待
+      - 2026TISF國際科展-南非接待
+
+competitions:
+  - id: comp-univ
+    order: 1
+    title: 大學
+    details:
+      - 育秀盃 報名中...
+      - se4rch程式選手 報名中...
+  - id: comp-highschool
+    order: 2
+    title: 高中
+    details:
+      - 校內校定必修專題研究海報發表 特優
+      - 第四屆高中醫療科技創意競賽 佳作
+
 skills: []

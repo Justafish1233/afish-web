@@ -9,7 +9,7 @@ export const Route = createFileRoute('/about')({
       { title: `關於我｜${site.name}` },
       {
         name: 'description',
-        content: `${site.tagline}。包含個人介紹、經歷、學歷與技能。`,
+        content: `${site.tagline}。包含個人介紹、學歷、工作、社團、比賽與技能。`,
       },
     ],
   }),
@@ -31,10 +31,17 @@ function Timeline({
       <ol className="timeline">
         {entries.map((entry) => (
           <li key={entry.id}>
-            <time>{entry.period}</time>
+            {entry.period && <time>{entry.period}</time>}
             <h3>{entry.title}</h3>
             {entry.organization && <p className="muted">{entry.organization}</p>}
             {entry.description && <p>{entry.description}</p>}
+            {entry.details.length > 0 && (
+              <ul className="timeline-details">
+                {entry.details.map((detail) => (
+                  <li key={detail}>{detail}</li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ol>
@@ -45,7 +52,7 @@ function Timeline({
 function AboutPage() {
   return (
     <div className="content-page">
-      <PageHeading eyebrow="ABOUT" title="關於我" description={site.tagline} />
+      <PageHeading title="關於我" description={site.tagline} />
       {site.introduction.length > 0 ? (
         <section className="prose-block" aria-label="個人介紹">
           {site.introduction.map((paragraph) => (
@@ -58,8 +65,10 @@ function AboutPage() {
       {site.aliases.length > 0 && (
         <p className="alias-note">你也可能聽過這些名字：{site.aliases.join('、')}</p>
       )}
-      <Timeline title="工作經歷" entries={experience.work} />
       <Timeline title="學歷" entries={experience.education} />
+      <Timeline title="工作" entries={experience.work} />
+      <Timeline title="社團" entries={experience.clubs} />
+      <Timeline title="比賽" entries={experience.competitions} />
       {experience.skills.length > 0 && (
         <section className="content-section">
           <h2>技能</h2>

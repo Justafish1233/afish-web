@@ -15,7 +15,7 @@ pnpm dev
 
 - `site.yaml`：名稱、簡介、所在地、聯絡方式、音樂與競賽。
 - `projects.yaml`：專案清單（可選填 `order` 整數與 `YYYY-MM-DD` 格式的 `date` 控制排序）。
-- `experience.yaml`：工作經歷、學歷和技能（各項目可選填 `order` 整數控制排序）。
+- `experience.yaml`：學歷、工作、社團、比賽和技能（各項目可選填 `order` 整數控制排序，並可用 `details` 條列細項）。
 - `interests.yaml`：興趣清單（可選填 `order` 整數控制排序）。
 - `articles/*.md`：文章。每篇文章使用 YAML frontmatter，至少填入 `title`、`date`（`YYYY-MM-DD`）和 `description`（可選填 `slug`、`order`、`image`、`imageAlt`）；新增 Markdown 檔會自動加入文章列表並建立文章頁。
 
