@@ -1,0 +1,46 @@
+import { useState } from 'react'
+import { Dialog } from '@base-ui/react/dialog'
+import { Link } from '@tanstack/react-router'
+import { Menu, X } from 'lucide-react'
+import { site } from '../../lib/content'
+import { SiteNav } from './SiteNav'
+
+export function SiteHeader() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <header className="site-header">
+      <Link className="brand" to="/" aria-label={`${site.name}，回到首頁`}>
+        {site.name}
+      </Link>
+
+      <nav className="desktop-nav" aria-label="主要導覽">
+        <SiteNav />
+      </nav>
+
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Trigger className="mobile-menu-trigger" aria-label="開啟導覽選單">
+          <Menu aria-hidden="true" size={16} />
+          <span>選單</span>
+        </Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Backdrop className="menu-backdrop" />
+          <Dialog.Popup className="mobile-menu-panel">
+            <div className="mobile-menu-heading">
+              <Dialog.Title>網站導覽</Dialog.Title>
+              <Dialog.Close className="icon-button" aria-label="關閉導覽選單">
+                <X aria-hidden="true" size={18} />
+              </Dialog.Close>
+            </div>
+            <Dialog.Description className="sr-only">
+              選擇要前往的網站頁面。
+            </Dialog.Description>
+            <nav aria-label="行動版主要導覽">
+              <SiteNav onNavigate={() => setOpen(false)} />
+            </nav>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </header>
+  )
+}

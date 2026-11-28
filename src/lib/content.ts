@@ -1,0 +1,143 @@
+import { parse as parseYaml } from 'yaml'
+import { ZodError } from 'zod'
+import {
+  articleFrontmatterSchema,
+  experienceSchema,
+  interestsSchema,
+  projectsSchema,
+  siteSchema,
+  type Article,
+  type ExperienceData,
+  type Interest,
+  type Project,
+  type SiteData,
+} from './content-schema'
+
+const yamlFiles = import.meta.glob<string>('../content/*.yaml', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
+
+const markdownFiles = import.meta.glob<string>('../content/articles/*.md', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
+
+function formatZodError(error: unknown): string {
+  if (error instanceof ZodError) {
+    return error.issues
+      .map((issue) => {
+        const field = issue.path.length > 0 ? issue.path.join('.') : '(根層級)'
+        return `欄位「${field}」：${issue.message}`
+      })
+      .join('；')
+  }
+  return error instanceof Error ? error.message : String(error)
+}
+
+function compareOrder(a?: number, b?: number): number {
+  return (a ?? Number.MAX_SAFE_INTEGER) - (b ?? Number.MAX_SAFE_INTEGER)
+}
+
+function loadYaml<T>(
+  filename: string,
+  schema: { parse: (value: unknown) => T },
+): T {
+  const key = `../content/${filename}`
+  const source = yamlFiles[key]
+  if (!source) {
+    throw new Error(`找不到內容檔：src/content/${filename}`)
+  }
+  try {
+    return schema.parse(parseYaml(source))
+  } catch (error) {
+    throw new Error(`src/content/${filename} 驗證失敗：${formatZodError(error)}`)
+  }
+}
+
+const rawSite = loadYaml('site.yaml', siteSchema)
+export const site: SiteData = {
+  ...rawSite,
+  contact: [...rawSite.contact].sort(
+    (a, b) => compareOrder(a.order, b.order) || a.href.localeCompare(b.href),
+  ),
+  music: [...rawSite.music].sort(
+    (a, b) => compareOrder(a.order, b.order) || a.title.localeCompare(b.title),
+  ),
+}
+
+export const projects: Project[] = loadYaml('projects.yaml', projectsSchema).sort(
+  (a, b) =>
+    compareOrder(a.order, b.order) ||
+    (b.date ?? '').localeCompare(a.date ?? '') ||
+    a.slug.localeCompare(b.slug),
+)
+
+const rawExperience = loadYaml('experience.yaml', experienceSchema)
+export const experience: ExperienceData = {
+  work: [...rawExperience.work].sort(
+    (a, b) =>
+      compareOrder(a.order, b.order) ||
+      b.period.localeCompare(a.period) ||
+      a.id.localeCompare(b.id),
+  ),
+  education: [...rawExperience.education].sort(
+    (a, b) =>
+      compareOrder(a.order, b.order) ||
+      b.period.localeCompare(a.period) ||
+      a.id.localeCompare(b.id),
+  ),
+  skills: [...rawExperience.skills].sort(
+    (a, b) =>
+      compareOrder(a.order, b.order) || a.category.localeCompare(b.category),
+  ),
+}
+
+export const interests: Interest[] = loadYaml(
+  'interests.yaml',
+  interestsSchema,
+).sort((a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id))
+
+export const articles: Article[] = Object.entries(markdownFiles)
+  .map(([file, source]) => {
+    const sourcePath = file.replace('../', 'src/')
+    const filename = file.split('/').at(-1)?.replace(/\.md$/, '') ?? file
+    const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
+    if (!match) {
+      throw new Error(`${sourcePath} 缺少 YAML frontmatter`)
+    }
+    try {
+      const data = articleFrontmatterSchema.parse(parseYaml(match[1]))
+      return {
+        ...data,
+        slug: data.slug ?? filename,
+        body: source.slice(match[0].length).trim(),
+      }
+    } catch (error) {
+      throw new Error(`${sourcePath} frontmatter 驗證失敗：${formatZodError(error)}`)
+    }
+  })
+  .sort(
+    (a, b) =>
+      b.date.localeCompare(a.date) ||
+      compareOrder(a.order, b.order) ||
+      a.slug.localeCompare(b.slug),
+  )
+
+const articleSlugs = new Set<string>()
+for (const article of articles) {
+  if (articleSlugs.has(article.slug)) {
+    throw new Error(`src/content/articles 發現重複的 slug：「${article.slug}」`)
+  }
+  articleSlugs.add(article.slug)
+}
+
+export function getArticle(slug: string): Article | undefined {
+  return articles.find((article) => article.slug === slug)
+}
+
+export function assetUrl(path: string): string {
+  return `${import.meta.env.BASE_URL}${path.replace(/^\.\//, '').replace(/^\//, '')}`
+}
