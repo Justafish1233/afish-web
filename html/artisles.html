@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文章｜你的名字</title>
+  <meta name="description" content="你的名字寫的文章與筆記。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%238FCBFF'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.className += " js";</script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-nav">
+    <a class="brand" href="index.html">你的名字</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list">選單</button>
+    <nav aria-label="主要導覽">
+      <ul id="nav-list">
+        <li><a href="index.html">關於我</a></li>
+        <li><a href="experience.html">經歷</a></li>
+        <li><a href="projects.html">專案</a></li>
+        <li><a href="articles.html" aria-current="page">文章</a></li>
+        <li><a href="interests.html">個人興趣</a></li>
+        <li><a href="contact.html">聯絡</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="content">
+    <main>
+      <h1>文章</h1>
+      <p class="lead">學習筆記、心得與想法，新的在最上面。</p>
+
+      <ul class="post-list">
+        <!--
+          新增文章的方法：
+          1. 複製 articles/first-post.html，改成新的檔名（例如 articles/my-second-post.html）
+          2. 在這裡複製一個 <li class="post">…</li>，把連結改成新檔案
+        -->
+        <li class="post">
+          <time datetime="2026-11-28">2026-11-28</time>
+          <div>
+            <h3><a href="articles/first-post.html">我為什麼開始寫自己的網站</a></h3>
+            <p>一篇範例文章，說明為什麼想要一個屬於自己的角落。</p>
+          </div>
+        </li>
+        <li class="post">
+          <time datetime="2026-11-15">2026-11-15</time>
+          <div>
+            <h3><a href="#">文章標題二</a></h3>
+            <p>用一句話說明這篇文章在講什麼。</p>
+          </div>
+        </li>
+        <li class="post">
+          <time datetime="2026-10-30">2026-10-30</time>
+          <div>
+            <h3><a href="#">文章標題三</a></h3>
+            <p>用一句話說明這篇文章在講什麼。</p>
+          </div>
+        </li>
+      </ul>
+    </main>
+
+    <footer class="site-footer">
+      <p>© <span id="year">2026</span> 你的名字</p>
+    </footer>
+  </div>
+</body>
+</html>
