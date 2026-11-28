@@ -1,0 +1,222 @@
+import { z } from 'zod'
+
+function isValidIsoDate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return false
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  const date = new Date(Date.UTC(year, month - 1, day))
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  )
+}
+
+const text = z.string().trim().min(1, '不可為空字串')
+const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, '日期格式必須為 YYYY-MM-DD')
+  .refine(isValidIsoDate, '日期必須為有效的日曆日期（YYYY-MM-DD）')
+const orderField = z.number().int('order 必須為整數').optional()
+
+const linkSchema = z.object({
+  label: text,
+  href: text,
+  icon: z.string().trim().min(1).optional(),
+})
+
+const orderedLinkSchema = linkSchema.extend({
+  order: orderField,
+})
+
+const musicTrackSchema = z.object({
+  title: text,
+  artist: text,
+  src: text,
+  order: orderField,
+})
+
+export const siteSchema = z.object({
+  name: text,
+  aliases: z.array(text).default([]),
+  tagline: text,
+  description: text,
+  location: z.string().trim().min(1).optional(),
+  introduction: z.array(text).default([]),
+  contact: z
+    .array(orderedLinkSchema)
+    .default([])
+    .superRefine((items, ctx) => {
+      const seen = new Set<string>()
+      items.forEach((item, index) => {
+        if (seen.has(item.href)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [index, 'href'],
+            message: `重複的聯絡連結：${item.href}`,
+          })
+        }
+        seen.add(item.href)
+      })
+    }),
+  music: z
+    .array(musicTrackSchema)
+    .default([])
+    .superRefine((items, ctx) => {
+      const seen = new Set<string>()
+      items.forEach((item, index) => {
+        if (seen.has(item.src)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [index, 'src'],
+            message: `重複的音檔路徑：${item.src}`,
+          })
+        }
+        seen.add(item.src)
+      })
+    }),
+  competitions: z.array(text).default([]),
+})
+
+export const projectsSchema = z
+  .array(
+    z.object({
+      slug: text,
+      title: text,
+      description: text,
+      date: isoDate.optional(),
+      order: orderField,
+      tags: z.array(text).default([]),
+      links: z.array(linkSchema).default([]),
+      featured: z.boolean().default(false),
+    }),
+  )
+  .superRefine((items, ctx) => {
+    const slugs = new Set<string>()
+    items.forEach((item, index) => {
+      if (slugs.has(item.slug)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [index, 'slug'],
+          message: `重複的 slug：${item.slug}`,
+        })
+      }
+      slugs.add(item.slug)
+    })
+  })
+
+const experienceEntrySchema = z.object({
+  id: text,
+  period: text,
+  title: text,
+  organization: z.string().trim().min(1).optional(),
+  description: z.string().trim().min(1).optional(),
+  order: orderField,
+})
+
+function ensureUniqueIds<T extends { id: string }>(
+  items: T[],
+  ctx: z.RefinementCtx,
+  label: string,
+) {
+  const ids = new Set<string>()
+  items.forEach((item, index) => {
+    if (ids.has(item.id)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [index, 'id'],
+        message: `重複的${label} id：${item.id}`,
+      })
+    }
+    ids.add(item.id)
+  })
+}
+
+export const experienceSchema = z.object({
+  work: z
+    .array(experienceEntrySchema)
+    .default([])
+    .superRefine((items, ctx) => ensureUniqueIds(items, ctx, '工作經歷')),
+  education: z
+    .array(experienceEntrySchema)
+    .default([])
+    .superRefine((items, ctx) => ensureUniqueIds(items, ctx, '學歷')),
+  skills: z
+    .array(
+      z.object({
+        category: text,
+        items: z.array(text).min(1, '技能項目至少需要一筆'),
+        order: orderField,
+      }),
+    )
+    .default([])
+    .superRefine((items, ctx) => {
+      const categories = new Set<string>()
+      items.forEach((item, index) => {
+        if (categories.has(item.category)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [index, 'category'],
+            message: `重複的技能分類：${item.category}`,
+          })
+        }
+        categories.add(item.category)
+      })
+    }),
+})
+
+export const interestsSchema = z
+  .array(
+    z.object({
+      id: text,
+      title: text,
+      description: text,
+      order: orderField,
+    }),
+  )
+  .superRefine((items, ctx) => {
+    const ids = new Set<string>()
+    items.forEach((item, index) => {
+      if (ids.has(item.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [index, 'id'],
+          message: `重複的 id：${item.id}`,
+        })
+      }
+      ids.add(item.id)
+    })
+  })
+
+export const articleFrontmatterSchema = z
+  .object({
+    title: text,
+    date: isoDate,
+    description: text,
+    slug: text.optional(),
+    order: orderField,
+    image: z.string().trim().min(1).optional(),
+    imageAlt: z.string().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.image && (!data.imageAlt || !data.imageAlt.trim())) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['imageAlt'],
+        message: '有封面圖片時必須填寫 imageAlt',
+      })
+    }
+  })
+
+export type SiteData = z.infer<typeof siteSchema>
+export type Project = z.infer<typeof projectsSchema>[number]
+export type ExperienceData = z.infer<typeof experienceSchema>
+export type ExperienceEntry = ExperienceData['work'][number]
+export type Interest = z.infer<typeof interestsSchema>[number]
+export type MusicTrack = SiteData['music'][number]
+export type Article = z.infer<typeof articleFrontmatterSchema> & {
+  slug: string
+  body: string
+}
