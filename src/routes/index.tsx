@@ -53,7 +53,18 @@ function HomePage() {
           {site.name}
         </h1>
         <p className="lead">
-          {site.tagline}。{site.description}
+          {site.taglineLines.map((line, index) => (
+            <span key={line}>
+              {index > 0 && <br />}
+              {line}
+            </span>
+          ))}
+          {site.description && site.description !== site.tagline && (
+            <>
+              <br />
+              {site.description}
+            </>
+          )}
         </p>
         {site.location && (
           <p className="location">

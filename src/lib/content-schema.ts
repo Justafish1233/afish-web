@@ -41,8 +41,8 @@ const musicTrackSchema = z.object({
 export const siteSchema = z.object({
   name: text,
   aliases: z.array(text).default([]),
-  tagline: text,
-  description: text,
+  tagline: z.union([text, z.array(text).min(1, 'tagline 不可為空')]),
+  description: z.string().trim().min(1).optional(),
   location: z.string().trim().min(1).optional(),
   introduction: z.array(text).default([]),
   contact: z
@@ -107,9 +107,15 @@ export const projectsSchema = z
     })
   })
 
+const periodField = z
+  .preprocess(
+    (value) => (typeof value === 'number' ? String(value) : value),
+    z.string().trim().min(1).optional(),
+  )
+
 const experienceEntrySchema = z.object({
   id: text,
-  period: z.string().trim().min(1).optional(),
+  period: periodField,
   title: text,
   organization: z.string().trim().min(1).optional(),
   description: z.string().trim().min(1).optional(),
@@ -219,7 +225,11 @@ export const articleFrontmatterSchema = z
     }
   })
 
-export type SiteData = z.infer<typeof siteSchema>
+export type SiteData = Omit<z.infer<typeof siteSchema>, 'tagline' | 'description'> & {
+  tagline: string
+  taglineLines: string[]
+  description: string
+}
 export type Project = z.infer<typeof projectsSchema>[number]
 export type ExperienceData = z.infer<typeof experienceSchema>
 export type ExperienceEntry = ExperienceData['work'][number]

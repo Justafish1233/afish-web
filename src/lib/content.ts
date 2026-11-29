@@ -68,8 +68,16 @@ function loadYaml<T>(
 }
 
 const rawSite = loadYaml('site.yaml', siteSchema)
+const taglineLines = Array.isArray(rawSite.tagline)
+  ? rawSite.tagline
+  : [rawSite.tagline]
+const taglineText = taglineLines.join(' ')
+
 export const site: SiteData = {
   ...rawSite,
+  tagline: taglineText,
+  taglineLines,
+  description: rawSite.description ?? taglineText,
   contact: [...rawSite.contact].sort(
     (a, b) => compareOrder(a.order, b.order) || a.href.localeCompare(b.href),
   ),
