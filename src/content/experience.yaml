@@ -12,29 +12,6 @@ education:
     details:
       - 木棉花使節團6th 活動長
       - 繁星24%
-
-work:
-  - id: work-kurasushi
-    order: 1
-    period: 2026.06 - now
-    title: 藏壽司外場
-
-clubs:
-  - id: club-aiesec
-    order: 1
-    period: 2026.09 - 2027.01
-    title: 國際商管學生會AEISEC
-    details:
-      - EWA member
-  - id: club-kapok
-    order: 2
-    period: 2023.06 - 2024.6
-    title: 木棉花使節團5th+6th
-    details:
-      - 2024TISF國際科展-盧森堡接待
-      - 2025TISF國際科展-菲律賓接待
-      - 2026TISF國際科展-南非接待
-
 competitions:
   - id: comp-univ
     order: 1
@@ -52,5 +29,36 @@ competitions:
         text: 校內校定必修專題研究海報發表 特優
       - period: 2025
         text: 第四屆高中醫療科技創意競賽 佳作
+
+clubs:
+  - id: club-aiesec
+    order: 1
+    period: 2026.09 - 2027.01
+    title: 國際商管學生會AEISEC
+    details:
+      - EWA member
+  - id: club-kapok
+    order: 2
+    period: 2023.06 - 2024.6
+    title: 木棉花使節團5th+6th
+    details:
+      - period: 2024
+        text: TISF國際科展-盧森堡接待
+      - period: 2025
+        text: TISF國際科展-菲律賓接待
+      - period: 2026
+        text: TISF國際科展-南非接待
+      - period: 2024
+        text: 兒童新樂園雙語ABC志工
+      - period: 2025
+        text: 宜蘭綠色博覽會設攤
+      - text: 總之就是各種校園接待與交流
+      
+work:
+  - id: work-kurasushi
+    order: 1
+    period: 2026.06 - now
+    title: 藏壽司外場
+
 
 skills: []
