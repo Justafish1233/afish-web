@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { ArticleCard } from '../components/content/ArticleCard'
 import { MusicPlayer } from '../components/content/MusicPlayer'
 import { ProjectCard } from '../components/content/ProjectCard'
+import { DecodeText } from '../components/ui/DecodeText'
 import { LoaderMorphing } from '../components/ui/LoaderMorphing'
 import { articles, experience, projects, site } from '../lib/content'
 
@@ -42,7 +43,7 @@ function HomePage() {
       <section className="home-hero" aria-labelledby="hero-title">
         <p className="hero-kicker">自我介紹一下，我是</p>
         <h1 id="hero-title" className="hero-name">
-          {site.name}
+          <DecodeText text={site.name} />
         </h1>
         <p className="lead">
           {site.taglineLines.map((line, index) => (
