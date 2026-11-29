@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import { Collapsible } from '@base-ui/react/collapsible'
 import { ArrowUpRight, ChevronDown, Disc3, ListMusic } from 'lucide-react'
 import { assetUrl } from '../../lib/content'
@@ -125,43 +125,52 @@ export function MusicPlayer({
             />
           </Collapsible.Trigger>
           <Collapsible.Panel className="playlist-panel">
-            <ol className="track-list">
-              {tracks.map((track, index) => {
-                const isActive = activeTrack.src === track.src
-                return (
-                  <li key={track.src}>
-                    <Button
-                      type="button"
-                      aria-pressed={isActive}
-                      className={
-                        isActive ? 'track-choice is-active' : 'track-choice'
-                      }
-                      onClick={() => void selectTrack(track)}
+            <div className="playlist-blind">
+              <ol className="track-list">
+                {tracks.map((track, index) => {
+                  const isActive = activeTrack.src === track.src
+                  return (
+                    <li
+                      key={track.src}
+                      className="blind-slat-item"
+                      style={{ '--slat-delay': `${index * 45}ms` } as CSSProperties}
                     >
-                      <span className="track-index">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span className="track-meta">
-                        <span className="track-name">{track.title}</span>
-                        <span className="track-artist">{track.artist}</span>
-                        {track.note && (
-                          <span className="track-note">{track.note}</span>
+                      <Button
+                        type="button"
+                        aria-pressed={isActive}
+                        className={
+                          isActive ? 'track-choice is-active' : 'track-choice'
+                        }
+                        onClick={() => void selectTrack(track)}
+                      >
+                        <span className="track-index">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+                        <span className="track-meta">
+                          <span className="track-name">{track.title}</span>
+                          <span className="track-artist">{track.artist}</span>
+                          {track.note && (
+                            <span className="track-note">{track.note}</span>
+                          )}
+                        </span>
+                        {track.duration && (
+                          <span className="track-duration">{track.duration}</span>
                         )}
-                      </span>
-                      {track.duration && (
-                        <span className="track-duration">{track.duration}</span>
-                      )}
-                    </Button>
-                  </li>
-                )
-              })}
-            </ol>
-            <p className="playlist-footer">
-              <a href={SPOTIFY_PLAYLIST_URL} target="_blank" rel="noreferrer">
-                在 Spotify 查看完整歌單（afish-web歌單）
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-            </p>
+                      </Button>
+                    </li>
+                  )
+                })}
+              </ol>
+              <p className="playlist-footer">
+                <a href={SPOTIFY_PLAYLIST_URL} target="_blank" rel="noreferrer">
+                  在 Spotify 查看完整歌單（afish-web歌單）
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </p>
+              <div className="blind-hem" aria-hidden="true">
+                <span className="blind-hem-handle" />
+              </div>
+            </div>
           </Collapsible.Panel>
         </Collapsible.Root>
       </div>

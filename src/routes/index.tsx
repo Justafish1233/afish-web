@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { motion } from 'motion/react'
 import { ArticleCard } from '../components/content/ArticleCard'
 import { MusicPlayer } from '../components/content/MusicPlayer'
 import { ProjectCard } from '../components/content/ProjectCard'
 import { DecodeText } from '../components/ui/DecodeText'
 import { LoaderMorphing } from '../components/ui/LoaderMorphing'
+import { TiltCard } from '../components/ui/TiltCard'
 import { articles, experience, projects, site } from '../lib/content'
 
 export const Route = createFileRoute('/')({
@@ -20,6 +23,7 @@ export const Route = createFileRoute('/')({
 })
 
 function HomePage() {
+  const [rolled, setRolled] = useState(false)
   const featured = projects.find((item) => item.featured) ?? projects[0]
   const latest = articles[0]
   const experienceCompetitions = experience.competitions.flatMap((entry) =>
@@ -91,18 +95,18 @@ function HomePage() {
       )}
 
       <section className="stats-strip" aria-label="網站內容統計">
-        <div>
+        <TiltCard className="stats-card">
           <strong>{projects.length}</strong>
           <span>項專案</span>
-        </div>
-        <div>
+        </TiltCard>
+        <TiltCard className="stats-card">
           <strong>{articles.length}</strong>
           <span>篇文章</span>
-        </div>
-        <div>
+        </TiltCard>
+        <TiltCard className="stats-card">
           <strong>{allCompetitions.length}</strong>
           <span>項競賽</span>
-        </div>
+        </TiltCard>
       </section>
 
       <MusicPlayer tracks={site.music} intro={site.musicIntro} />
@@ -111,7 +115,32 @@ function HomePage() {
         <section className="home-section" aria-labelledby="busy-title">
           <h2 id="busy-title" className="busy-heading">
             <span>最近在忙...</span>
-            <LoaderMorphing size={14} color="var(--accent)" aria-hidden="true" />
+            <span
+              className="busy-loader-track"
+              data-rolled={rolled ? 'true' : 'false'}
+            >
+              <motion.button
+                type="button"
+                layout
+                className="busy-loader-trigger"
+                aria-label={rolled ? '讓圓點滾回原位' : '讓圓點滾到右邊'}
+                aria-pressed={rolled}
+                transition={{ type: 'spring', stiffness: 160, damping: 20 }}
+                onClick={() => setRolled((prev) => !prev)}
+              >
+                <motion.span
+                  className="busy-loader-spin"
+                  animate={{ rotate: rolled ? 720 : 0 }}
+                  transition={{ duration: 0.85, ease: 'easeInOut' }}
+                >
+                  <LoaderMorphing
+                    size={14}
+                    color="var(--accent)"
+                    aria-hidden="true"
+                  />
+                </motion.span>
+              </motion.button>
+            </span>
           </h2>
           <h2 className="home-subtitle">競賽</h2>
           <ul className="competition-list">
