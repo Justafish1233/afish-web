@@ -1,11 +1,15 @@
+import { useRef } from 'react'
 import { Outlet } from '@tanstack/react-router'
 import { assetUrl, site } from '../../lib/content'
+import { MusicPlayerProvider, SpotifyEmbedStage } from '../../lib/music-context'
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
 
 export function SiteLayout() {
+  const contentColRef = useRef<HTMLDivElement>(null)
+
   return (
-    <>
+    <MusicPlayerProvider tracks={site.music} contentColRef={contentColRef}>
       <a className="skip-link" href="#main-content">
         跳至主要內容
       </a>
@@ -22,13 +26,14 @@ export function SiteLayout() {
       )}
       <div className="site-shell">
         <SiteHeader />
-        <div className="content-column">
+        <div className="content-column" ref={contentColRef}>
           <main id="main-content" className="main-content" tabIndex={-1}>
             <Outlet />
           </main>
+          <SpotifyEmbedStage />
           <SiteFooter />
         </div>
       </div>
-    </>
+    </MusicPlayerProvider>
   )
 }
