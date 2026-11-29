@@ -47,7 +47,7 @@ JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁（`
 │  │  │  └─ $slug.tsx            # 單一興趣分類詳細頁
 │  │  └─ contact.tsx             # 友站列表（固定副標）與聯絡方式
 │  ├─ components/
-│  │  ├─ layout/                 # SiteLayout、SiteHeader、SiteNav、SiteFooter、SidebarPlayer、SidebarSocials
+│  │  ├─ layout/                 # SiteLayout、SiteHeader、SiteNav、SiteFooter、SidebarPlayer、SidebarSocials、SidebarWave
 │  │  ├─ ui/                     # button、DecodeText、LoaderMorphing、PlayPauseMorph、StarRating、TiltCard
 │  │  └─ content/                # ArticleCard、ExperienceSection、MarkdownContent、MusicPlayer、PageHeading、ProjectCard
 │  ├─ content/
@@ -61,6 +61,7 @@ JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁（`
 │  │  ├─ content.ts              # 載入、解析、驗證與排序所有 YAML/Markdown 內容
 │  │  ├─ content-schema.ts       # Zod schema 與共用 TypeScript 型別
 │  │  ├─ music.ts                # Spotify 嵌入連結解析與歌單共用常數
+│  │  ├─ music-context.tsx       # 側邊欄與首頁同步播放器狀態與 Spotify Embed IFrame API 控制
 │  │  └─ utils.ts                # cn() 等共用工具
 │  ├─ styles/
 │  │  └─ globals.css             # Tailwind v4 入口、全站 tokens 與樣式

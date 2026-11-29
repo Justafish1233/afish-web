@@ -36,6 +36,7 @@ const musicTrackSchema = z.object({
   artist: text,
   src: text,
   duration: z.string().trim().min(1).optional(),
+  bpm: z.number().positive().optional(),
   note: z.string().trim().min(1).optional(),
   order: orderField,
 })
