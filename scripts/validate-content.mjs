@@ -67,6 +67,9 @@ for (const [name, schema] of yamlSchemas) {
     const parsed = parseYaml(readFileSync(path, 'utf8'))
     const result = schema.parse(parsed)
     if (name === 'site.yaml') {
+      if (result.avatar) {
+        checkPublicAsset(relPath, result.avatar, '頭像圖片')
+      }
       for (const track of result.music) {
         checkPublicAsset(relPath, track.src, '音檔')
       }

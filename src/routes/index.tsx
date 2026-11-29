@@ -7,7 +7,7 @@ import { ProjectCard } from '../components/content/ProjectCard'
 import { DecodeText } from '../components/ui/DecodeText'
 import { LoaderMorphing } from '../components/ui/LoaderMorphing'
 import { TiltCard } from '../components/ui/TiltCard'
-import { articles, experience, projects, site } from '../lib/content'
+import { articles, assetUrl, experience, projects, site } from '../lib/content'
 
 export const Route = createFileRoute('/')({
   head: () => ({
@@ -46,9 +46,18 @@ function HomePage() {
     <div className="home-page">
       <section className="home-hero" aria-labelledby="hero-title">
         <p className="hero-kicker">自我介紹一下，我是</p>
-        <h1 id="hero-title" className="hero-name">
-          <DecodeText text={site.name} />
-        </h1>
+        <div className="hero-title-row">
+          <h1 id="hero-title" className="hero-name">
+            <DecodeText text={site.name} />
+          </h1>
+          {site.avatar && (
+            <img
+              className="hero-avatar"
+              src={assetUrl(site.avatar)}
+              alt={site.avatarAlt ?? `${site.name} 的個人頭像`}
+            />
+          )}
+        </div>
         <p className="lead">
           {site.taglineLines.map((line, index) => (
             <span key={line}>

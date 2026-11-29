@@ -1,12 +1,12 @@
 import { Link } from '@tanstack/react-router'
 
 export const NAV_LINKS = [
-  { to: '/', label: '首頁' },
-  { to: '/about', label: '關於我' },
-  { to: '/projects', label: '專案' },
-  { to: '/articles', label: '文章' },
-  { to: '/interests', label: '興趣' },
-  { to: '/contact', label: '聯絡' },
+  { to: '/', label: 'home' },
+  { to: '/about', label: 'about' },
+  { to: '/projects', label: 'project' },
+  { to: '/articles', label: 'article' },
+  { to: '/interests', label: 'interest' },
+  { to: '/contact', label: 'contact' },
 ] as const
 
 type SiteNavProps = {
