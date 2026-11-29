@@ -38,3 +38,8 @@ pnpm dev
 ## 部署
 
 推送至 `main` 分支會觸發 `.github/workflows/deploy.yml`。請在 GitHub repository 的 **Settings → Pages** 將 Source 設為 **GitHub Actions**。
+
+
+## revert
+
+我在這次作業中用revert回復側邊攔波浪，因為效果後來跟改的幾版效果我覺得都沒有第一版的好
