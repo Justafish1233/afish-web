@@ -3,10 +3,10 @@
 
 :root {
   --bg: #000000;
-  --surface: #111111;
+  --surface: rgba(12, 16, 24, 0.72);
   --text: #ececec;
-  --muted: #9ba1a8;
-  --line: #23272d;
+  --muted: #bdc5ce;
+  --line: rgba(180, 195, 215, 0.16);
   --accent: #8fcbff;
   --serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
   --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
@@ -67,9 +67,45 @@ a:hover {
   border-radius: 2px;
 }
 
-/* ---------- 雙欄版面與左側邊導覽 ---------- */
+/* ---------- 全站背景與雙欄版面 ---------- */
+
+.site-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.site-bg-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.site-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(5, 7, 12, 0.72) 0%,
+      rgba(5, 7, 12, 0.62) 24rem,
+      rgba(5, 7, 12, 0.54) 68%,
+      rgba(5, 7, 12, 0.66) 100%
+    ),
+    radial-gradient(
+      circle at 72% 38%,
+      rgba(8, 10, 18, 0.16),
+      rgba(4, 6, 10, 0.5) 78%
+    );
+}
 
 .site-shell {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: var(--sidebar) minmax(0, 1fr);
   min-height: 100vh;
@@ -82,6 +118,8 @@ a:hover {
   height: 100vh;
   padding: 3rem 2rem;
   border-right: 1px solid var(--line);
+  background: rgba(6, 9, 15, 0.62);
+  backdrop-filter: blur(12px);
   display: flex;
   flex-direction: column;
   gap: 3rem;
@@ -258,6 +296,7 @@ a:hover {
   width: 100%;
   max-width: 56rem;
   padding: 4.5rem clamp(1.5rem, 6vw, 5rem) 3rem;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.72);
   outline: none;
 }
 
@@ -590,6 +629,7 @@ h3 {
   border: 1px solid var(--line);
   border-radius: 0.9rem;
   background: var(--surface);
+  backdrop-filter: blur(10px);
 }
 
 .stats-strip strong {
@@ -615,6 +655,7 @@ h3 {
   border: 1px solid var(--line);
   border-radius: 1rem;
   background: var(--surface);
+  backdrop-filter: blur(10px);
 }
 
 .music-header {
@@ -1420,6 +1461,7 @@ h3 {
   border: 1px solid var(--line);
   border-radius: 0.9rem;
   background: var(--surface);
+  backdrop-filter: blur(10px);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -1544,7 +1586,8 @@ h3 {
   width: min(22rem, 86vw);
   padding: 1.5rem;
   border-left: 1px solid var(--line);
-  background: var(--bg);
+  background: rgba(8, 11, 18, 0.9);
+  backdrop-filter: blur(16px);
   outline: none;
 }
 
