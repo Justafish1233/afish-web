@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Check, Link as LinkIcon } from 'lucide-react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import type { SocialItem } from '../../lib/content-schema'
@@ -47,7 +47,13 @@ function SocialIcon({ platform }: { platform: SocialItem['platform'] }) {
   }
 }
 
-export function SidebarSocials({ items }: { items: SocialItem[] }) {
+export function SidebarSocials({
+  items,
+  trailingItem,
+}: {
+  items: SocialItem[]
+  trailingItem?: ReactNode
+}) {
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const timerRef = useRef<number | null>(null)
 
@@ -59,7 +65,7 @@ export function SidebarSocials({ items }: { items: SocialItem[] }) {
     }
   }, [])
 
-  if (items.length === 0) return null
+  if (items.length === 0 && !trailingItem) return null
 
   async function handleCopy(item: SocialItem) {
     if (!item.copyValue) return
@@ -149,6 +155,7 @@ export function SidebarSocials({ items }: { items: SocialItem[] }) {
               </li>
             )
           })}
+          {trailingItem && <li>{trailingItem}</li>}
         </ul>
         <AnimatePresence>
           {activeCopyItem?.copyValue && (

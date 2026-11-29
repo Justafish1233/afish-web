@@ -3,11 +3,14 @@ import { Dialog } from '@base-ui/react/dialog'
 import { Link } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
 import { assetUrl, site } from '../../lib/content'
+import { SidebarPlayer, SidebarPlayerToggle } from './SidebarPlayer'
 import { SidebarSocials } from './SidebarSocials'
 import { SiteNav } from './SiteNav'
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
+  const [playerOpen, setPlayerOpen] = useState(false)
+  const [playing, setPlaying] = useState(false)
 
   return (
     <header className="site-header">
@@ -27,8 +30,30 @@ export function SiteHeader() {
         <SiteNav />
       </nav>
 
-      <div className="desktop-socials">
-        <SidebarSocials items={site.socials} />
+      <div className="desktop-dock">
+        <div className="desktop-player">
+          <SidebarPlayer
+            tracks={site.music}
+            open={playerOpen}
+            playing={playing}
+            onPlayingChange={setPlaying}
+          />
+        </div>
+
+        <div className="desktop-socials">
+          <SidebarSocials
+            items={site.socials}
+            trailingItem={
+              site.music.length > 0 ? (
+                <SidebarPlayerToggle
+                  open={playerOpen}
+                  playing={playing}
+                  onToggle={() => setPlayerOpen((prev) => !prev)}
+                />
+              ) : undefined
+            }
+          />
+        </div>
       </div>
 
       <Dialog.Root open={open} onOpenChange={setOpen}>
