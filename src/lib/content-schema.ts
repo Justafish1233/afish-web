@@ -35,6 +35,8 @@ const musicTrackSchema = z.object({
   title: text,
   artist: text,
   src: text,
+  duration: z.string().trim().min(1).optional(),
+  note: z.string().trim().min(1).optional(),
   order: orderField,
 })
 
@@ -77,6 +79,7 @@ export const siteSchema = z.object({
         seen.add(item.src)
       })
     }),
+  musicIntro: z.string().trim().min(1).optional(),
   competitions: z.array(text).default([]),
 })
 
