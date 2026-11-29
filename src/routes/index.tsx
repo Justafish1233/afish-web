@@ -1,11 +1,9 @@
-import { useRef, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { Disc3 } from 'lucide-react'
 import { ArticleCard } from '../components/content/ArticleCard'
+import { MusicPlayer } from '../components/content/MusicPlayer'
 import { ProjectCard } from '../components/content/ProjectCard'
-import { Button } from '../components/ui/button'
-import { articles, assetUrl, experience, projects, site } from '../lib/content'
-import type { MusicTrack } from '../lib/content-schema'
+import { LoaderMorphing } from '../components/ui/LoaderMorphing'
+import { articles, experience, projects, site } from '../lib/content'
 
 export const Route = createFileRoute('/')({
   head: () => ({
@@ -21,10 +19,6 @@ export const Route = createFileRoute('/')({
 })
 
 function HomePage() {
-  const audioRef = useRef<HTMLAudioElement>(null)
-  const [status, setStatus] = useState('選一首歌播放')
-  const [activeSrc, setActiveSrc] = useState<string | null>(null)
-
   const featured = projects.find((item) => item.featured) ?? projects[0]
   const latest = articles[0]
   const experienceCompetitions = experience.competitions.flatMap((entry) =>
@@ -39,19 +33,9 @@ function HomePage() {
       : [entry.title],
   )
   const allCompetitions = [...site.competitions, ...experienceCompetitions]
-
-  async function play(track: MusicTrack) {
-    const audio = audioRef.current
-    if (!audio) return
-    audio.src = assetUrl(track.src)
-    setActiveSrc(track.src)
-    setStatus(`正在播放：${track.title} — ${track.artist}`)
-    try {
-      await audio.play()
-    } catch {
-      setStatus('無法播放這首歌，請確認音檔路徑與格式。')
-    }
-  }
+  const ongoingCompetitions = allCompetitions.filter((item) =>
+    item.includes('報名中'),
+  )
 
   return (
     <div className="home-page">
@@ -76,7 +60,21 @@ function HomePage() {
         </p>
         {site.location && (
           <p className="location">
-            <span aria-hidden="true">⌖</span> {site.location}
+            <svg
+              className="location-icon"
+              viewBox="0 0 24 24"
+              width="15"
+              height="15"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                fillRule="evenodd"
+                clipRule="evenodd"
+                d="M12 2C7.58 2 4 5.58 4 10c0 5.25 7.12 11.44 7.42 11.7a.88.88 0 0 0 1.16 0C12.88 21.44 20 15.25 20 10c0-4.42-3.58-8-8-8Zm0 11.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4Z"
+              />
+            </svg>
+            <span>{site.location}</span>
           </p>
         )}
       </section>
@@ -88,44 +86,6 @@ function HomePage() {
           <p>
             <Link to="/about">更多關於我</Link>
           </p>
-        </section>
-      )}
-
-      {site.music.length > 0 && (
-        <section className="home-section" aria-labelledby="music-title">
-          <h2 id="music-title">最近喜歡的旋律</h2>
-          <div className="music-card">
-            <Disc3 size={28} aria-hidden="true" />
-            <div className="music-body">
-              <audio
-                ref={audioRef}
-                controls
-                preload="none"
-                aria-label="音樂播放器"
-                onError={() =>
-                  setStatus('無法播放這首歌，請確認音檔路徑與格式。')
-                }
-              />
-              <p aria-live="polite">{status}</p>
-            </div>
-          </div>
-          <ul className="track-list">
-            {site.music.map((track) => {
-              const isActive = activeSrc === track.src
-              return (
-                <li key={track.src}>
-                  <Button
-                    type="button"
-                    aria-pressed={isActive}
-                    className={isActive ? 'is-active' : undefined}
-                    onClick={() => void play(track)}
-                  >
-                    {track.title} <span>— {track.artist}</span>
-                  </Button>
-                </li>
-              )
-            })}
-          </ul>
         </section>
       )}
 
@@ -144,26 +104,20 @@ function HomePage() {
         </div>
       </section>
 
-      {allCompetitions.length > 0 && (
-        <section className="home-section" aria-labelledby="competitions-title">
-          <h2 id="competitions-title">競賽</h2>
+      <MusicPlayer tracks={site.music} intro={site.musicIntro} />
+
+      {ongoingCompetitions.length > 0 && (
+        <section className="home-section" aria-labelledby="busy-title">
+          <h2 id="busy-title" className="busy-heading">
+            <span>最近在忙...</span>
+            <LoaderMorphing size={14} color="var(--accent)" aria-hidden="true" />
+          </h2>
+          <h2 className="home-subtitle">競賽</h2>
           <ul className="competition-list">
-            {allCompetitions.map((item) => (
+            {ongoingCompetitions.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
-        </section>
-      )}
-
-      {featured && (
-        <section className="home-section" aria-labelledby="featured-title">
-          <h2 id="featured-title">正在整理的作品</h2>
-          <div className="project-list">
-            <ProjectCard project={featured} />
-          </div>
-          <p className="section-more">
-            <Link to="/projects">查看所有專案</Link>
-          </p>
         </section>
       )}
 
@@ -175,6 +129,18 @@ function HomePage() {
           </div>
           <p className="section-more">
             <Link to="/articles">閱讀所有文章</Link>
+          </p>
+        </section>
+      )}
+
+      {featured && (
+        <section className="home-section" aria-labelledby="featured-title">
+          <h2 id="featured-title">爆肝製作中</h2>
+          <div className="project-list">
+            <ProjectCard project={featured} />
+          </div>
+          <p className="section-more">
+            <Link to="/projects">查看所有專案</Link>
           </p>
         </section>
       )}
