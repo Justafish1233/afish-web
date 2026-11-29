@@ -45,16 +45,10 @@ export function ExperienceSection({
 }) {
   if (entries.length === 0) return null
 
-  const hasAnyPeriod = entries.some((entry) => Boolean(entry.period))
-
   return (
     <section className="content-section">
       <h2>{title}</h2>
-      <ul
-        className={
-          hasAnyPeriod ? 'experience-list has-period' : 'experience-list'
-        }
-      >
+      <ol className="timeline">
         {entries.map((entry) => {
           const hasExtra = Boolean(
             entry.organization || entry.description || entry.details.length > 0,
@@ -62,30 +56,26 @@ export function ExperienceSection({
 
           if (!hasExtra) {
             return (
-              <li key={entry.id} className="experience-item">
-                <div className="experience-row">
-                  {hasAnyPeriod && (
-                    <time className="experience-time">
-                      {entry.period ?? ''}
-                    </time>
-                  )}
-                  <span className="experience-title">{entry.title}</span>
-                </div>
+              <li key={entry.id} className="timeline-item">
+                {entry.period && (
+                  <time className="experience-time">{entry.period}</time>
+                )}
+                <h3 className="timeline-title">{entry.title}</h3>
               </li>
             )
           }
 
           return (
-            <li key={entry.id} className="experience-item">
-              <Collapsible.Root>
-                <Collapsible.Trigger className="experience-trigger">
-                  <span className="experience-row">
-                    {hasAnyPeriod && (
-                      <time className="experience-time">
-                        {entry.period ?? ''}
-                      </time>
-                    )}
-                    <span className="experience-title">{entry.title}</span>
+            <li key={entry.id} className="timeline-item">
+              <Collapsible.Root defaultOpen>
+                <Collapsible.Trigger className="timeline-trigger">
+                  <span className="timeline-trigger-header">
+                    <span className="timeline-heading-group">
+                      {entry.period && (
+                        <time className="experience-time">{entry.period}</time>
+                      )}
+                      <h3 className="timeline-title">{entry.title}</h3>
+                    </span>
                     <ChevronDown
                       className="experience-chevron"
                       size={16}
@@ -94,7 +84,7 @@ export function ExperienceSection({
                   </span>
                 </Collapsible.Trigger>
                 <Collapsible.Panel className="experience-panel">
-                  <div className="experience-panel-body">
+                  <div className="timeline-panel-body">
                     <EntryDetails entry={entry} />
                   </div>
                 </Collapsible.Panel>
@@ -102,7 +92,7 @@ export function ExperienceSection({
             </li>
           )
         })}
-      </ul>
+      </ol>
     </section>
   )
 }

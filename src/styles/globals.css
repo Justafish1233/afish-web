@@ -666,15 +666,59 @@ h3 {
   background: var(--accent);
 }
 
-.timeline time {
+.timeline .experience-time {
   display: block;
   color: var(--muted);
   font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.timeline h3 {
+.timeline-detail-with-period .experience-time {
+  display: inline;
+}
+
+.timeline-title {
+  color: var(--text);
   font-size: 1.125rem;
   margin: 0.2rem 0;
+  transition: color 0.2s ease;
+}
+
+.timeline-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.timeline-trigger-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.timeline-heading-group {
+  min-width: 0;
+}
+
+.timeline-trigger:hover .timeline-title {
+  color: var(--accent);
+}
+
+.timeline-trigger:hover .experience-chevron {
+  color: var(--accent);
+}
+
+.timeline-trigger[data-panel-open] .experience-chevron {
+  transform: rotate(180deg);
+}
+
+.timeline-panel-body {
+  padding-top: 0.2rem;
 }
 
 .timeline .muted {
@@ -744,7 +788,7 @@ h3 {
 }
 
 .experience-time {
-  color: #b4c2f5;
+  color: var(--muted);
   font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
 }
