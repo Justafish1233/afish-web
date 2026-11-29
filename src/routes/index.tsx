@@ -28,7 +28,15 @@ function HomePage() {
   const featured = projects.find((item) => item.featured) ?? projects[0]
   const latest = articles[0]
   const experienceCompetitions = experience.competitions.flatMap((entry) =>
-    entry.details.length > 0 ? entry.details : [entry.title],
+    entry.details.length > 0
+      ? entry.details.map((detail) =>
+          typeof detail === 'string'
+            ? detail
+            : detail.period
+              ? `${detail.period} ${detail.text}`
+              : detail.text,
+        )
+      : [entry.title],
   )
   const allCompetitions = [...site.competitions, ...experienceCompetitions]
 

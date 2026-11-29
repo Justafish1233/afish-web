@@ -40,13 +40,17 @@ competitions:
     order: 1
     title: 大學
     details:
-      -period: 2026 育秀盃 報名中...
-      - period: 2026 se4rch程式選手 報名中...
+      - period: 2026
+        text: 育秀盃 報名中...
+      - period: 2026
+        text: se4rch程式選手 報名中...
   - id: comp-highschool
     order: 2
     title: 高中
     details:
-      -period: 2025 校內校定必修專題研究海報發表 特優
-      -period: 2025 第四屆高中醫療科技創意競賽 佳作
+      - period: 2025
+        text: 校內校定必修專題研究海報發表 特優
+      - period: 2025
+        text: 第四屆高中醫療科技創意競賽 佳作
 
 skills: []
