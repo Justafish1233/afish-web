@@ -18,7 +18,7 @@ const text = z.string().trim().min(1, '不可為空字串')
 const isoDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, '日期格式必須為 YYYY-MM-DD')
-  .refine(isValidIsoDate, '日期必須為有效的日曆日期（YYYY-MM-DD）')
+  .refine(isValidIsoDate, '日期必須是有效的日曆日期（YYYY-MM-DD）')
 const orderField = z.number().int('order 必須為整數').optional()
 
 const linkSchema = z.object({
@@ -41,8 +41,8 @@ const musicTrackSchema = z.object({
 export const siteSchema = z.object({
   name: text,
   aliases: z.array(text).default([]),
-  tagline: text,
-  description: text,
+  tagline: z.union([text, z.array(text).min(1, 'tagline 不可為空')]),
+  description: z.string().trim().min(1).optional(),
   location: z.string().trim().min(1).optional(),
   introduction: z.array(text).default([]),
   contact: z
@@ -107,12 +107,19 @@ export const projectsSchema = z
     })
   })
 
+const periodField = z
+  .preprocess(
+    (value) => (typeof value === 'number' ? String(value) : value),
+    z.string().trim().min(1).optional(),
+  )
+
 const experienceEntrySchema = z.object({
   id: text,
-  period: text,
+  period: periodField,
   title: text,
   organization: z.string().trim().min(1).optional(),
   description: z.string().trim().min(1).optional(),
+  details: z.array(text).default([]),
   order: orderField,
 })
 
@@ -143,6 +150,14 @@ export const experienceSchema = z.object({
     .array(experienceEntrySchema)
     .default([])
     .superRefine((items, ctx) => ensureUniqueIds(items, ctx, '學歷')),
+  clubs: z
+    .array(experienceEntrySchema)
+    .default([])
+    .superRefine((items, ctx) => ensureUniqueIds(items, ctx, '社團')),
+  competitions: z
+    .array(experienceEntrySchema)
+    .default([])
+    .superRefine((items, ctx) => ensureUniqueIds(items, ctx, '比賽')),
   skills: z
     .array(
       z.object({
@@ -210,7 +225,11 @@ export const articleFrontmatterSchema = z
     }
   })
 
-export type SiteData = z.infer<typeof siteSchema>
+export type SiteData = Omit<z.infer<typeof siteSchema>, 'tagline' | 'description'> & {
+  tagline: string
+  taglineLines: string[]
+  description: string
+}
 export type Project = z.infer<typeof projectsSchema>[number]
 export type ExperienceData = z.infer<typeof experienceSchema>
 export type ExperienceEntry = ExperienceData['work'][number]

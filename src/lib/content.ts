@@ -8,6 +8,7 @@ import {
   siteSchema,
   type Article,
   type ExperienceData,
+  type ExperienceEntry,
   type Interest,
   type Project,
   type SiteData,
@@ -41,6 +42,15 @@ function compareOrder(a?: number, b?: number): number {
   return (a ?? Number.MAX_SAFE_INTEGER) - (b ?? Number.MAX_SAFE_INTEGER)
 }
 
+function sortExperienceEntries(entries: ExperienceEntry[]): ExperienceEntry[] {
+  return [...entries].sort(
+    (a, b) =>
+      compareOrder(a.order, b.order) ||
+      (b.period ?? '').localeCompare(a.period ?? '') ||
+      a.id.localeCompare(b.id),
+  )
+}
+
 function loadYaml<T>(
   filename: string,
   schema: { parse: (value: unknown) => T },
@@ -58,8 +68,16 @@ function loadYaml<T>(
 }
 
 const rawSite = loadYaml('site.yaml', siteSchema)
+const taglineLines = Array.isArray(rawSite.tagline)
+  ? rawSite.tagline
+  : [rawSite.tagline]
+const taglineText = taglineLines.join(' ')
+
 export const site: SiteData = {
   ...rawSite,
+  tagline: taglineText,
+  taglineLines,
+  description: rawSite.description ?? taglineText,
   contact: [...rawSite.contact].sort(
     (a, b) => compareOrder(a.order, b.order) || a.href.localeCompare(b.href),
   ),
@@ -77,18 +95,10 @@ export const projects: Project[] = loadYaml('projects.yaml', projectsSchema).sor
 
 const rawExperience = loadYaml('experience.yaml', experienceSchema)
 export const experience: ExperienceData = {
-  work: [...rawExperience.work].sort(
-    (a, b) =>
-      compareOrder(a.order, b.order) ||
-      b.period.localeCompare(a.period) ||
-      a.id.localeCompare(b.id),
-  ),
-  education: [...rawExperience.education].sort(
-    (a, b) =>
-      compareOrder(a.order, b.order) ||
-      b.period.localeCompare(a.period) ||
-      a.id.localeCompare(b.id),
-  ),
+  work: sortExperienceEntries(rawExperience.work),
+  education: sortExperienceEntries(rawExperience.education),
+  clubs: sortExperienceEntries(rawExperience.clubs),
+  competitions: sortExperienceEntries(rawExperience.competitions),
   skills: [...rawExperience.skills].sort(
     (a, b) =>
       compareOrder(a.order, b.order) || a.category.localeCompare(b.category),

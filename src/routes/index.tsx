@@ -4,7 +4,7 @@ import { Disc3 } from 'lucide-react'
 import { ArticleCard } from '../components/content/ArticleCard'
 import { ProjectCard } from '../components/content/ProjectCard'
 import { Button } from '../components/ui/button'
-import { articles, assetUrl, projects, site } from '../lib/content'
+import { articles, assetUrl, experience, projects, site } from '../lib/content'
 import type { MusicTrack } from '../lib/content-schema'
 
 export const Route = createFileRoute('/')({
@@ -27,6 +27,10 @@ function HomePage() {
 
   const featured = projects.find((item) => item.featured) ?? projects[0]
   const latest = articles[0]
+  const experienceCompetitions = experience.competitions.flatMap((entry) =>
+    entry.details.length > 0 ? entry.details : [entry.title],
+  )
+  const allCompetitions = [...site.competitions, ...experienceCompetitions]
 
   async function play(track: MusicTrack) {
     const audio = audioRef.current
@@ -49,7 +53,18 @@ function HomePage() {
           {site.name}
         </h1>
         <p className="lead">
-          {site.tagline}。{site.description}
+          {site.taglineLines.map((line, index) => (
+            <span key={line}>
+              {index > 0 && <br />}
+              {line}
+            </span>
+          ))}
+          {site.description && site.description !== site.tagline && (
+            <>
+              <br />
+              {site.description}
+            </>
+          )}
         </p>
         {site.location && (
           <p className="location">
@@ -116,16 +131,16 @@ function HomePage() {
           <span>篇文章</span>
         </div>
         <div>
-          <strong>{site.competitions.length}</strong>
+          <strong>{allCompetitions.length}</strong>
           <span>項競賽</span>
         </div>
       </section>
 
-      {site.competitions.length > 0 && (
+      {allCompetitions.length > 0 && (
         <section className="home-section" aria-labelledby="competitions-title">
           <h2 id="competitions-title">競賽</h2>
           <ul className="competition-list">
-            {site.competitions.map((item) => (
+            {allCompetitions.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
