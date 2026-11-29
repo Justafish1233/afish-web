@@ -113,13 +113,21 @@ const periodField = z
     z.string().trim().min(1).optional(),
   )
 
+const detailItemSchema = z.union([
+  text,
+  z.object({
+    period: periodField,
+    text,
+  }),
+])
+
 const experienceEntrySchema = z.object({
   id: text,
   period: periodField,
   title: text,
   organization: z.string().trim().min(1).optional(),
   description: z.string().trim().min(1).optional(),
-  details: z.array(text).default([]),
+  details: z.array(detailItemSchema).default([]),
   order: orderField,
 })
 
@@ -233,6 +241,7 @@ export type SiteData = Omit<z.infer<typeof siteSchema>, 'tagline' | 'description
 export type Project = z.infer<typeof projectsSchema>[number]
 export type ExperienceData = z.infer<typeof experienceSchema>
 export type ExperienceEntry = ExperienceData['work'][number]
+export type ExperienceDetail = ExperienceEntry['details'][number]
 export type Interest = z.infer<typeof interestsSchema>[number]
 export type MusicTrack = SiteData['music'][number]
 export type Article = z.infer<typeof articleFrontmatterSchema> & {

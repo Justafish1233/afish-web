@@ -1,6 +1,20 @@
 import { Collapsible } from '@base-ui/react/collapsible'
 import { ChevronDown } from 'lucide-react'
-import type { ExperienceEntry } from '../../lib/content-schema'
+import type { ExperienceDetail, ExperienceEntry } from '../../lib/content-schema'
+
+function DetailItem({ detail }: { detail: ExperienceDetail }) {
+  if (typeof detail === 'string') {
+    return <li>{detail}</li>
+  }
+  return (
+    <li className="timeline-detail-with-period">
+      {detail.period && (
+        <time className="experience-time">{detail.period}</time>
+      )}
+      <span>{detail.text}</span>
+    </li>
+  )
+}
 
 function EntryDetails({ entry }: { entry: ExperienceEntry }) {
   return (
@@ -9,9 +23,13 @@ function EntryDetails({ entry }: { entry: ExperienceEntry }) {
       {entry.description && <p>{entry.description}</p>}
       {entry.details.length > 0 && (
         <ul className="timeline-details">
-          {entry.details.map((detail) => (
-            <li key={detail}>{detail}</li>
-          ))}
+          {entry.details.map((detail) => {
+            const key =
+              typeof detail === 'string'
+                ? detail
+                : `${detail.period ?? ''}-${detail.text}`
+            return <DetailItem key={key} detail={detail} />
+          })}
         </ul>
       )}
     </div>
