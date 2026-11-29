@@ -29,7 +29,7 @@ JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁（`
 ├─ public/                       # 不需打包處理的靜態檔案
 │  ├─ favicon.png                # 網站圖示與 Apple Touch 圖示
 │  └─ images/
-│     └─ profile/                # 個人照片與網站共用圖片（如 avatar-sketch.jpg）
+│     └─ profile/                # 個人照片與網站共用圖片（如 avatar-sketch.jpg、site-background.jpg）
 ├─ scripts/
 │  ├─ validate-content.mjs       # build 前驗證 YAML、frontmatter、slug 與本機素材路徑
 │  └─ copy-404.mjs               # build 後複製 dist/index.html 為 dist/404.html 支援 SPA 路由
@@ -47,8 +47,8 @@ JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁（`
 │  │  │  └─ $slug.tsx            # 單一興趣分類詳細頁
 │  │  └─ contact.tsx             # 友站列表（固定副標）與聯絡方式
 │  ├─ components/
-│  │  ├─ layout/                 # SiteLayout、SiteHeader、SiteNav、SiteFooter、SidebarSocials
-│  │  ├─ ui/                     # button、DecodeText、LoaderMorphing、StarRating、TiltCard
+│  │  ├─ layout/                 # SiteLayout、SiteHeader、SiteNav、SiteFooter、SidebarPlayer、SidebarSocials、SidebarWave
+│  │  ├─ ui/                     # button、DecodeText、LoaderMorphing、PlayPauseMorph、StarRating、TiltCard
 │  │  └─ content/                # ArticleCard、ExperienceSection、MarkdownContent、MusicPlayer、PageHeading、ProjectCard
 │  ├─ content/
 │  │  ├─ articles/               # 文章正文：Markdown（.md）
@@ -60,6 +60,8 @@ JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁（`
 │  ├─ lib/
 │  │  ├─ content.ts              # 載入、解析、驗證與排序所有 YAML/Markdown 內容
 │  │  ├─ content-schema.ts       # Zod schema 與共用 TypeScript 型別
+│  │  ├─ music.ts                # Spotify 嵌入連結解析與歌單共用常數
+│  │  ├─ music-context.tsx       # 側邊欄與首頁同步播放器狀態與 Spotify Embed IFrame API 控制
 │  │  └─ utils.ts                # cn() 等共用工具
 │  ├─ styles/
 │  │  └─ globals.css             # Tailwind v4 入口、全站 tokens 與樣式
@@ -77,7 +79,7 @@ JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁（`
 
 - 可由網站編輯者新增或更新的文案與資料應放在 `src/content/` 的 YAML 或 Markdown 檔，不要把主要內容硬編碼在 React route 或展示元件中；UI 明確規定固定文案者除外（例如 `/contact` 友站列表副標題固定為 `程式小白!努力升級!向各位大老看齊!`）。
 - 使用 YAML（`.yaml`）存放結構化資料：
-  - `site.yaml`：網站名稱、頭像（`avatar`、`avatarAlt`）、別名（`aliases`）、標語（`tagline` 支援字串或字串陣列）、簡介（`introduction`）、所在地、`contact`、`musicIntro`、`music`（曲目清單，目前以 Spotify 連結搭配播放介面呈現）、`socials`（側邊欄社群圖示，支援 `href` 外部連結或 `copyValue` 點擊複製），以及 `competitions`（首頁「最近在忙...」會彙整此欄與 `experience.yaml` 中含「報名中」的競賽項目）。
+  - `site.yaml`：網站名稱、頭像（`avatar`、`avatarAlt`）、背景圖（`backgroundImage`）、別名（`aliases`）、標語（`tagline` 支援字串或字串陣列）、簡介（`introduction`）、所在地、`contact`、`musicIntro`、`music`（曲目清單，目前以 Spotify 連結搭配播放介面呈現）、`socials`（側邊欄社群圖示，支援 `href` 外部連結或 `copyValue` 點擊複製），以及 `competitions`（首頁「最近在忙...」會彙整此欄與 `experience.yaml` 中含「報名中」的競賽項目）。
   - `projects.yaml`：專案清單（`slug`、`title`、`description`、`date`、`order`、`tags`、`links`、`featured`）。專案卡片目前不顯示標籤（不渲染 `tags`）；首頁「爆肝製作中」會優先顯示 `featured: true` 的專案。
   - `experience.yaml`：工作（`work`）、學歷（`education`）、社團（`clubs`）、比賽（`competitions`）與技能（`skills`），皆於 `/about` 頁呈現。每個經歷項目支援 `id`、`period`、`title`、`organization`、`description`、`details`（字串或 `{ period, text }`）與 `order`。
   - `interests.yaml`：個人興趣清單（`id`、`title`、`description`、`paragraphs`、`details`、`links`、`order`），產生 `/interests` 總覽與 `/interests/$slug` 分頁。

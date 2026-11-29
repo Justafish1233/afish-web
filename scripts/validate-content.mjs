@@ -72,6 +72,9 @@ for (const [name, schema] of yamlSchemas) {
       if (result.avatar) {
         checkPublicAsset(relPath, result.avatar, '頭像圖片')
       }
+      if (result.backgroundImage) {
+        checkPublicAsset(relPath, result.backgroundImage, '背景圖片')
+      }
       for (const track of result.music) {
         checkPublicAsset(relPath, track.src, '音檔')
       }

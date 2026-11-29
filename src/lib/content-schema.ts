@@ -36,6 +36,7 @@ const musicTrackSchema = z.object({
   artist: text,
   src: text,
   duration: z.string().trim().min(1).optional(),
+  bpm: z.number().positive().optional(),
   note: z.string().trim().min(1).optional(),
   order: orderField,
 })
@@ -53,6 +54,7 @@ export const siteSchema = z.object({
   name: text,
   avatar: z.string().trim().min(1).optional(),
   avatarAlt: z.string().trim().optional(),
+  backgroundImage: z.string().trim().min(1).optional(),
   aliases: z.array(text).default([]),
   tagline: z.union([text, z.array(text).min(1, 'tagline 不可為空')]),
   description: z.string().trim().min(1).optional(),
