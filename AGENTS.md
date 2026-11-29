@@ -27,6 +27,7 @@ JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁（`
 ├─ .github/workflows/
 │  └─ deploy.yml                 # GitHub Pages 自動建置與部署流程
 ├─ public/                       # 不需打包處理的靜態檔案
+│  ├─ favicon.svg                # 網站向量小魚圖示
 │  ├─ favicon.png                # 網站圖示與 Apple Touch 圖示
 │  └─ images/
 │     └─ profile/                # 個人照片與網站共用圖片（如 avatar-sketch.jpg、site-background.jpg）
@@ -48,7 +49,7 @@ JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁（`
 │  │  └─ contact.tsx             # 友站列表（固定副標）與聯絡方式
 │  ├─ components/
 │  │  ├─ layout/                 # SiteLayout、SiteHeader、SiteNav、SiteFooter、SidebarPlayer、SidebarSocials、SidebarWave
-│  │  ├─ ui/                     # button、DecodeText、LoaderMorphing、PlayPauseMorph、StarRating、TiltCard
+│  │  ├─ ui/                     # button、BusyFish、DecodeText、LoaderMorphing、PlayPauseMorph、SiteStarfield、StarRating、TiltCard
 │  │  └─ content/                # ArticleCard、ExperienceSection、MarkdownContent、MusicPlayer、PageHeading、ProjectCard
 │  ├─ content/
 │  │  ├─ articles/               # 文章正文：Markdown（.md）

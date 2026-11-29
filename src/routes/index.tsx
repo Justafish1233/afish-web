@@ -5,7 +5,7 @@ import { ArticleCard } from '../components/content/ArticleCard'
 import { MusicPlayer } from '../components/content/MusicPlayer'
 import { ProjectCard } from '../components/content/ProjectCard'
 import { DecodeText } from '../components/ui/DecodeText'
-import { LoaderMorphing } from '../components/ui/LoaderMorphing'
+import { BusyFish } from '../components/ui/BusyFish'
 import { TiltCard } from '../components/ui/TiltCard'
 import { articles, assetUrl, experience, projects, site } from '../lib/content'
 
@@ -132,22 +132,12 @@ function HomePage() {
                 type="button"
                 layout
                 className="busy-loader-trigger"
-                aria-label={rolled ? '讓圓點滾回原位' : '讓圓點滾到右邊'}
+                aria-label={rolled ? '讓小魚游回左邊' : '讓小魚游到右邊'}
                 aria-pressed={rolled}
-                transition={{ type: 'spring', stiffness: 160, damping: 20 }}
+                transition={{ type: 'spring', stiffness: 150, damping: 18 }}
                 onClick={() => setRolled((prev) => !prev)}
               >
-                <motion.span
-                  className="busy-loader-spin"
-                  animate={{ rotate: rolled ? 720 : 0 }}
-                  transition={{ duration: 0.85, ease: 'easeInOut' }}
-                >
-                  <LoaderMorphing
-                    size={14}
-                    color="var(--accent)"
-                    aria-hidden="true"
-                  />
-                </motion.span>
+                <BusyFish facing={rolled ? 'left' : 'right'} size={34} />
               </motion.button>
             </span>
           </h2>

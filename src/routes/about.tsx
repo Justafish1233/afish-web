@@ -18,7 +18,7 @@ export const Route = createFileRoute('/about')({
 
 function AboutPage() {
   return (
-    <div className="content-page">
+    <div className="content-page about-page">
       <PageHeading title="關於我" />
       {site.introduction.length > 0 && (
         <section className="prose-block" aria-label="個人介紹">

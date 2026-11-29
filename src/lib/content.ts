@@ -164,3 +164,24 @@ export function getInterest(id: string): Interest | undefined {
 export function assetUrl(path: string): string {
   return `${import.meta.env.BASE_URL}${path.replace(/^\.\//, '').replace(/^\//, '')}`
 }
+
+export function countArticleWords(markdown: string): number {
+  const plain = markdown
+    .replace(/!\[[^\]]*]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)]\([^)]*\)/g, '$1')
+    .replace(/```[\s\S]*?```/g, (block) => block.replace(/```[^\n]*\n?/g, ' '))
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^>\s?/gm, '')
+    .replace(/[*_~`]/g, '')
+
+  const cjkCount = (
+    plain.match(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/g) ??
+    []
+  ).length
+  const nonCjkText = plain.replace(
+    /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/g,
+    ' ',
+  )
+  const latinWords = (nonCjkText.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) ?? []).length
+  return cjkCount + latinWords
+}

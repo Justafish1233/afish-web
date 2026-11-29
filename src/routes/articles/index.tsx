@@ -18,9 +18,16 @@ export const Route = createFileRoute('/articles/')({
 function ArticlesPage() {
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
 
-  const allTags = Array.from(
-    new Set(articles.flatMap((article) => article.tags)),
-  ).sort((a, b) => a.localeCompare(b, 'zh-Hant'))
+  const tagCounts = new Map<string, number>()
+  for (const article of articles) {
+    for (const tag of new Set(article.tags)) {
+      tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1)
+    }
+  }
+
+  const allTags = Array.from(tagCounts.keys()).sort((a, b) =>
+    a.localeCompare(b, 'zh-Hant'),
+  )
 
   const visibleArticles = selectedTag
     ? articles.filter((article) => article.tags.includes(selectedTag))
@@ -37,22 +44,31 @@ function ArticlesPage() {
           <Button
             type="button"
             aria-pressed={selectedTag === null}
+            aria-label={`全部文章（${articles.length} 篇）`}
             className={selectedTag === null ? 'is-active' : undefined}
             onClick={() => setSelectedTag(null)}
           >
-            全部
+            <span>全部</span>
+            <span className="tag-count" aria-hidden="true">
+              {articles.length}
+            </span>
           </Button>
           {allTags.map((tag) => {
             const active = selectedTag === tag
+            const count = tagCounts.get(tag) ?? 0
             return (
               <Button
                 key={tag}
                 type="button"
                 aria-pressed={active}
+                aria-label={`${tag}（${count} 篇）`}
                 className={active ? 'is-active' : undefined}
                 onClick={() => setSelectedTag(active ? null : tag)}
               >
-                {tag}
+                <span>{tag}</span>
+                <span className="tag-count" aria-hidden="true">
+                  {count}
+                </span>
               </Button>
             )
           })}
