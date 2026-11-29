@@ -42,6 +42,8 @@ const musicTrackSchema = z.object({
 
 export const siteSchema = z.object({
   name: text,
+  avatar: z.string().trim().min(1).optional(),
+  avatarAlt: z.string().trim().optional(),
   aliases: z.array(text).default([]),
   tagline: z.union([text, z.array(text).min(1, 'tagline 不可為空')]),
   description: z.string().trim().min(1).optional(),

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import { Link } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
-import { site } from '../../lib/content'
+import { assetUrl, site } from '../../lib/content'
 import { SiteNav } from './SiteNav'
 
 export function SiteHeader() {
@@ -11,7 +11,15 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <Link className="brand" to="/" aria-label={`${site.name}，回到首頁`}>
-        {site.name}
+        {site.avatar && (
+          <img
+            className="brand-avatar"
+            src={assetUrl(site.avatar)}
+            alt=""
+            aria-hidden="true"
+          />
+        )}
+        <span>{site.name}</span>
       </Link>
 
       <nav className="desktop-nav" aria-label="主要導覽">

@@ -1,6 +1,6 @@
 - slug: personal-website
-  title: 個人網站
-  description: 用 React、TypeScript 與 Tailwind CSS 建立的個人網站，整理個人介紹、專案與文章。
+  title: afish個人網站
+  description: 希望能整理出一個能記錄個人經歷與作品集的網站。
   tags: [React, TypeScript, Tailwind CSS]
   links: []
   featured: true
