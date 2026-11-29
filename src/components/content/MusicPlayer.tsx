@@ -1,35 +1,43 @@
-import { type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import { Collapsible } from '@base-ui/react/collapsible'
 import { ArrowUpRight, ChevronDown, Disc3, ListMusic } from 'lucide-react'
+import { assetUrl } from '../../lib/content'
 import { getSpotifyEmbedInfo, SPOTIFY_PLAYLIST_URL } from '../../lib/music'
-import { useMusicPlayer } from '../../lib/music-context'
 import type { MusicTrack } from '../../lib/content-schema'
 import { Button } from '../ui/button'
 
 export function MusicPlayer({
-  tracks: propTracks,
+  tracks,
   intro,
 }: {
-  tracks?: MusicTrack[]
+  tracks: MusicTrack[]
   intro?: string
 }) {
-  const {
-    tracks: contextTracks,
-    activeIndex,
-    activeTrack,
-    playing,
-    audioStatus,
-    selectTrack,
-    togglePlay,
-    registerSpotifySlot,
-  } = useMusicPlayer()
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const [selectedSrc, setSelectedSrc] = useState<string>(tracks[0]?.src ?? '')
+  const [audioStatus, setAudioStatus] = useState<string>('選一首歌播放')
 
-  const tracks = contextTracks.length > 0 ? contextTracks : (propTracks ?? [])
-  const currentTrack = activeTrack ?? tracks[0]
+  if (tracks.length === 0) return null
 
-  if (tracks.length === 0 || !currentTrack) return null
+  const activeTrack =
+    tracks.find((track) => track.src === selectedSrc) ?? tracks[0]
+  const spotifyEmbed = getSpotifyEmbedInfo(activeTrack.src)
 
-  const spotifyEmbed = getSpotifyEmbedInfo(currentTrack.src)
+  async function selectTrack(track: MusicTrack) {
+    setSelectedSrc(track.src)
+    if (getSpotifyEmbedInfo(track.src)) {
+      return
+    }
+    const audio = audioRef.current
+    if (!audio) return
+    audio.src = assetUrl(track.src)
+    setAudioStatus(`正在播放：${track.title} — ${track.artist}`)
+    try {
+      await audio.play()
+    } catch {
+      setAudioStatus('無法播放這首歌，請確認音檔路徑與格式。')
+    }
+  }
 
   return (
     <section className="home-section" aria-label="音樂播放清單">
@@ -38,43 +46,50 @@ export function MusicPlayer({
         <div className="music-header">
           <Disc3 size={22} className="music-disc" aria-hidden="true" />
           <div className="music-now-playing" aria-live="polite">
-            <strong>{currentTrack.title}</strong>
-            <span>{currentTrack.artist}</span>
-            {currentTrack.duration && (
-              <span className="music-duration">{currentTrack.duration}</span>
+            <strong>{activeTrack.title}</strong>
+            <span>{activeTrack.artist}</span>
+            {activeTrack.duration && (
+              <span className="music-duration">{activeTrack.duration}</span>
             )}
           </div>
           {spotifyEmbed && (
             <a
               className="music-external-link"
-              href={currentTrack.src}
+              href={activeTrack.src}
               target="_blank"
               rel="noreferrer"
-              aria-label={`在 Spotify 開啟 ${currentTrack.title}`}
+              aria-label={`在 Spotify 開啟 ${activeTrack.title}`}
             >
               Spotify <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           )}
         </div>
 
-        {currentTrack.note && (
-          <p className="music-track-note">{currentTrack.note}</p>
+        {activeTrack.note && (
+          <p className="music-track-note">{activeTrack.note}</p>
         )}
 
         {spotifyEmbed ? (
-          <div
-            ref={registerSpotifySlot}
-            className={
-              spotifyEmbed.isCollection
-                ? 'spotify-embed-slot is-collection'
-                : 'spotify-embed-slot'
-            }
+          <iframe
+            key={spotifyEmbed.url}
+            className="spotify-embed"
+            title={`${activeTrack.title} — ${activeTrack.artist} Spotify 播放器`}
+            src={spotifyEmbed.url}
+            height={spotifyEmbed.isCollection ? 352 : 152}
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
           />
         ) : (
           <div className="music-body">
-            <Button type="button" onClick={togglePlay}>
-              {playing ? '暫停播放' : '播放音樂'}
-            </Button>
+            <audio
+              ref={audioRef}
+              controls
+              preload="none"
+              aria-label="音樂播放器"
+              onError={() =>
+                setAudioStatus('無法播放這首歌，請確認音檔路徑與格式。')
+              }
+            />
             <p>{audioStatus}</p>
           </div>
         )}
@@ -95,7 +110,7 @@ export function MusicPlayer({
             <div className="playlist-blind">
               <ol className="track-list">
                 {tracks.map((track, index) => {
-                  const isActive = index === activeIndex
+                  const isActive = activeTrack.src === track.src
                   return (
                     <li
                       key={track.src}
@@ -108,7 +123,7 @@ export function MusicPlayer({
                         className={
                           isActive ? 'track-choice is-active' : 'track-choice'
                         }
-                        onClick={() => selectTrack(index)}
+                        onClick={() => void selectTrack(track)}
                       >
                         <span className="track-index">
                           {String(index + 1).padStart(2, '0')}
