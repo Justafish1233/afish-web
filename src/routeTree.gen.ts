@@ -12,10 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as ContactRouteImport } from './routes/contact'
-import { Route as InterestsRouteImport } from './routes/interests'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ArticlesIndexRouteImport } from './routes/articles/index'
 import { Route as ArticlesSlugRouteImport } from './routes/articles/$slug'
+import { Route as InterestsIndexRouteImport } from './routes/interests/index'
+import { Route as InterestsSlugRouteImport } from './routes/interests/$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,11 +31,6 @@ const AboutRoute = AboutRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InterestsRoute = InterestsRouteImport.update({
-  id: '/interests',
-  path: '/interests',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsRoute = ProjectsRouteImport.update({
@@ -52,34 +48,47 @@ const ArticlesSlugRoute = ArticlesSlugRouteImport.update({
   path: '/articles/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InterestsIndexRoute = InterestsIndexRouteImport.update({
+  id: '/interests/',
+  path: '/interests/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InterestsSlugRoute = InterestsSlugRouteImport.update({
+  id: '/interests/$slug',
+  path: '/interests/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
-  '/interests': typeof InterestsRoute
   '/projects': typeof ProjectsRoute
   '/articles/$slug': typeof ArticlesSlugRoute
+  '/interests/$slug': typeof InterestsSlugRoute
   '/articles/': typeof ArticlesIndexRoute
+  '/interests/': typeof InterestsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
-  '/interests': typeof InterestsRoute
   '/projects': typeof ProjectsRoute
   '/articles/$slug': typeof ArticlesSlugRoute
+  '/interests/$slug': typeof InterestsSlugRoute
   '/articles': typeof ArticlesIndexRoute
+  '/interests': typeof InterestsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
-  '/interests': typeof InterestsRoute
   '/projects': typeof ProjectsRoute
   '/articles/$slug': typeof ArticlesSlugRoute
+  '/interests/$slug': typeof InterestsSlugRoute
   '/articles/': typeof ArticlesIndexRoute
+  '/interests/': typeof InterestsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -87,38 +96,42 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/contact'
-    | '/interests'
     | '/projects'
     | '/articles/$slug'
+    | '/interests/$slug'
     | '/articles/'
+    | '/interests/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/contact'
-    | '/interests'
     | '/projects'
     | '/articles/$slug'
+    | '/interests/$slug'
     | '/articles'
+    | '/interests'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/contact'
-    | '/interests'
     | '/projects'
     | '/articles/$slug'
+    | '/interests/$slug'
     | '/articles/'
+    | '/interests/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   ContactRoute: typeof ContactRoute
-  InterestsRoute: typeof InterestsRoute
   ProjectsRoute: typeof ProjectsRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
+  InterestsSlugRoute: typeof InterestsSlugRoute
   ArticlesIndexRoute: typeof ArticlesIndexRoute
+  InterestsIndexRoute: typeof InterestsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -144,13 +157,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/interests': {
-      id: '/interests'
-      path: '/interests'
-      fullPath: '/interests'
-      preLoaderRoute: typeof InterestsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/projects': {
       id: '/projects'
       path: '/projects'
@@ -172,6 +178,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArticlesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/interests/': {
+      id: '/interests/'
+      path: '/interests'
+      fullPath: '/interests/'
+      preLoaderRoute: typeof InterestsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/interests/$slug': {
+      id: '/interests/$slug'
+      path: '/interests/$slug'
+      fullPath: '/interests/$slug'
+      preLoaderRoute: typeof InterestsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -179,10 +199,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ContactRoute: ContactRoute,
-  InterestsRoute: InterestsRoute,
   ProjectsRoute: ProjectsRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,
+  InterestsSlugRoute: InterestsSlugRoute,
   ArticlesIndexRoute: ArticlesIndexRoute,
+  InterestsIndexRoute: InterestsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

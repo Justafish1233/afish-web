@@ -40,6 +40,15 @@ const musicTrackSchema = z.object({
   order: orderField,
 })
 
+const socialItemSchema = z.object({
+  id: text,
+  platform: z.enum(['discord', 'github', 'twitter', 'x', 'instagram', 'link']),
+  label: text,
+  href: z.string().trim().min(1).optional(),
+  copyValue: z.string().trim().min(1).optional(),
+  order: orderField,
+})
+
 export const siteSchema = z.object({
   name: text,
   avatar: z.string().trim().min(1).optional(),
@@ -82,6 +91,7 @@ export const siteSchema = z.object({
       })
     }),
   musicIntro: z.string().trim().min(1).optional(),
+  socials: z.array(socialItemSchema).default([]),
   competitions: z.array(text).default([]),
 })
 
@@ -201,6 +211,9 @@ export const interestsSchema = z
       id: text,
       title: text,
       description: text,
+      paragraphs: z.array(text).default([]),
+      details: z.array(text).default([]),
+      links: z.array(linkSchema).default([]),
       order: orderField,
     }),
   )
@@ -218,12 +231,38 @@ export const interestsSchema = z
     })
   })
 
+export const friendsSchema = z
+  .array(
+    z.object({
+      id: text,
+      name: text,
+      description: z.string().trim().min(1).optional(),
+      avatar: z.string().trim().min(1).optional(),
+      links: z.array(linkSchema).default([]),
+      order: orderField,
+    }),
+  )
+  .superRefine((items, ctx) => {
+    const ids = new Set<string>()
+    items.forEach((item, index) => {
+      if (ids.has(item.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [index, 'id'],
+          message: `重複的友站 id：${item.id}`,
+        })
+      }
+      ids.add(item.id)
+    })
+  })
+
 export const articleFrontmatterSchema = z
   .object({
     title: text,
     date: isoDate,
     description: text,
     slug: text.optional(),
+    tags: z.array(text).default([]),
     order: orderField,
     image: z.string().trim().min(1).optional(),
     imageAlt: z.string().optional(),
@@ -248,7 +287,9 @@ export type ExperienceData = z.infer<typeof experienceSchema>
 export type ExperienceEntry = ExperienceData['work'][number]
 export type ExperienceDetail = ExperienceEntry['details'][number]
 export type Interest = z.infer<typeof interestsSchema>[number]
+export type Friend = z.infer<typeof friendsSchema>[number]
 export type MusicTrack = SiteData['music'][number]
+export type SocialItem = SiteData['socials'][number]
 export type Article = z.infer<typeof articleFrontmatterSchema> & {
   slug: string
   body: string

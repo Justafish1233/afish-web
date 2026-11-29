@@ -3,6 +3,7 @@ import { Dialog } from '@base-ui/react/dialog'
 import { Link } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
 import { assetUrl, site } from '../../lib/content'
+import { SidebarSocials } from './SidebarSocials'
 import { SiteNav } from './SiteNav'
 
 export function SiteHeader() {
@@ -26,6 +27,10 @@ export function SiteHeader() {
         <SiteNav />
       </nav>
 
+      <div className="desktop-socials">
+        <SidebarSocials items={site.socials} />
+      </div>
+
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Trigger className="mobile-menu-trigger" aria-label="開啟導覽選單">
           <Menu aria-hidden="true" size={16} />
@@ -46,6 +51,9 @@ export function SiteHeader() {
             <nav aria-label="行動版主要導覽">
               <SiteNav onNavigate={() => setOpen(false)} />
             </nav>
+            <div className="mobile-socials">
+              <SidebarSocials items={site.socials} />
+            </div>
           </Dialog.Popup>
         </Dialog.Portal>
       </Dialog.Root>

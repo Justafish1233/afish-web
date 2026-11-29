@@ -1,12 +1,12 @@
-import { Fragment } from 'react'
+import { Fragment, type ReactNode } from 'react'
 
 type Props = {
-  eyebrow?: string
   title: string
   description?: string | string[]
+  leadExtra?: ReactNode
 }
 
-export function PageHeading({ title, description }: Props) {
+export function PageHeading({ title, description, leadExtra }: Props) {
   const lines = Array.isArray(description)
     ? description
     : description
@@ -17,14 +17,17 @@ export function PageHeading({ title, description }: Props) {
     <header className="page-heading">
       <h1>{title}</h1>
       {lines.length > 0 && (
-        <p className="lead">
-          {lines.map((line, index) => (
-            <Fragment key={line}>
-              {index > 0 && <br />}
-              {line}
-            </Fragment>
-          ))}
-        </p>
+        <div className={leadExtra ? 'page-lead-row' : undefined}>
+          <p className="lead">
+            {lines.map((line, index) => (
+              <Fragment key={line}>
+                {index > 0 && <br />}
+                {line}
+              </Fragment>
+            ))}
+          </p>
+          {leadExtra}
+        </div>
       )}
     </header>
   )

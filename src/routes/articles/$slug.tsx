@@ -36,6 +36,13 @@ function ArticlePage() {
           <span aria-hidden="true">·</span>
           {article.description}
         </p>
+        {article.tags.length > 0 && (
+          <ul className="tag-list article-tags" aria-label="文章標籤">
+            {article.tags.map((tag) => (
+              <li key={tag}>{tag}</li>
+            ))}
+          </ul>
+        )}
       </header>
       {article.image && (
         <img

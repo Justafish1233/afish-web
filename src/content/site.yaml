@@ -32,4 +32,20 @@ music:
     artist: 煌KIRALI
     duration: "03:30"
     src: https://open.spotify.com/track/4WbQvjvEqYeossu2nndbIx
+socials:
+  - id: dc
+    order: 1
+    platform: discord
+    label: Discord：justafish_123
+    copyValue: justafish_123
+  - id: github
+    order: 2
+    platform: github
+    label: GitHub：Justafish1233
+    href: https://github.com/Justafish1233
+  - id: twitter
+    order: 3
+    platform: twitter
+    label: X (Twitter)：@justAfish_123
+    href: https://x.com/justAfish_123
 competitions: []

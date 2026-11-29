@@ -1,8 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { PageHeading } from '../components/content/PageHeading'
-import { interests, site } from '../lib/content'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { PageHeading } from '../../components/content/PageHeading'
+import { interests, site } from '../../lib/content'
 
-export const Route = createFileRoute('/interests')({
+export const Route = createFileRoute('/interests/')({
   head: () => ({
     meta: [
       { title: `個人興趣｜${site.name}` },
@@ -20,14 +20,20 @@ function InterestsPage() {
     <div className="content-page">
       <PageHeading
         title="個人興趣"
-        description="工作之外，也留一點時間給好奇心。"
+        description="生活怎麼能只有讀書呢~"
       />
       {interests.length > 0 ? (
         <div className="interest-grid">
           {interests.map((item) => (
             <article className="interest-card" key={item.id}>
-              <h2>{item.title}</h2>
-              <p>{item.description}</p>
+              <Link
+                className="interest-card-link"
+                to="/interests/$slug"
+                params={{ slug: item.id }}
+              >
+                <h2>{item.title}</h2>
+                <p>{item.description}</p>
+              </Link>
             </article>
           ))}
         </div>

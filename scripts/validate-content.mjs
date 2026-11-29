@@ -5,6 +5,7 @@ import { ZodError } from 'zod'
 import {
   articleFrontmatterSchema,
   experienceSchema,
+  friendsSchema,
   interestsSchema,
   projectsSchema,
   siteSchema,
@@ -58,6 +59,7 @@ const yamlSchemas = [
   ['projects.yaml', projectsSchema],
   ['experience.yaml', experienceSchema],
   ['interests.yaml', interestsSchema],
+  ['friends.yaml', friendsSchema],
 ]
 
 for (const [name, schema] of yamlSchemas) {
@@ -72,6 +74,13 @@ for (const [name, schema] of yamlSchemas) {
       }
       for (const track of result.music) {
         checkPublicAsset(relPath, track.src, '音檔')
+      }
+    }
+    if (name === 'friends.yaml') {
+      for (const friend of result) {
+        if (friend.avatar) {
+          checkPublicAsset(relPath, friend.avatar, '友站頭像')
+        }
       }
     }
   } catch (error) {

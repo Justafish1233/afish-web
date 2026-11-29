@@ -12,6 +12,13 @@ export function ArticleCard({ article }: { article: Article }) {
           </Link>
         </h2>
         <p>{article.description}</p>
+        {article.tags.length > 0 && (
+          <ul className="tag-list" aria-label={`${article.title} 的標籤`}>
+            {article.tags.map((tag) => (
+              <li key={tag}>{tag}</li>
+            ))}
+          </ul>
+        )}
       </div>
     </article>
   )

@@ -2,59 +2,70 @@
 
 ## 專案目標
 
-JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁、關於我、經歷、專案、文章、興趣與聯絡資訊。網站目標架構為 React 19、Vite、TypeScript 與 Tailwind CSS v4；若實際 repo 尚未完成遷移，先檢視實際檔案，不要假設目標架構已安裝或可執行。
+JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁（`home`）、關於我（`about`，整併個人簡介與學歷／比賽／社團／工作／技能）、文章列表與全文（`blog`）、專案列表（`project`）、個人興趣總覽與分類頁（`interest`），以及友站列表與聯絡方式（`friends`，路由 `/contact`）。
+
+網站以 React 19、Vite、TypeScript 與 Tailwind CSS v4 建置，並以 `/afish-web/` 作為 base path 部署於 GitHub Pages。
 
 ## 指定技術堆疊
 
-- React 19、Vite、TypeScript、Tailwind CSS v4
+- React 19、Vite、TypeScript、Tailwind CSS v4（CSS-first，`@tailwindcss/vite`）
 - pnpm 為唯一允許的套件管理器；禁止使用 npm、yarn、bun，也不要產生或更新其 lockfile。
-- Base UI：`@base-ui/react`
-- TanStack Router：檔案式路由
-- `clsx` + `tailwind-merge`：集中包裝為共用 `cn()` helper
-- `lucide-react`：圖示
+- Base UI：`@base-ui/react`（`Button`、`Collapsible`、`Dialog`）
+- TanStack Router：`@tanstack/react-router` 與 `@tanstack/router-plugin`（檔案式路由）
+- `clsx` + `tailwind-merge`：集中包裝為共用 `cn()` helper（`src/lib/utils.ts`）
+- `lucide-react`：介面圖示（Discord／GitHub／X 等自訂 SVG 圖示集中於 `SidebarSocials.tsx`）
+- `motion`（`motion/react`）：微互動動畫（`DecodeText`、`LoaderMorphing`、側欄社群複製提示等，須尊重 `prefers-reduced-motion`）
+- `yaml` + `zod`：YAML 與 Markdown frontmatter 解析、型別推導與驗證
+- `react-markdown` + `remark-gfm`：安全渲染 Markdown 文章
 
-未經需求不要替換上述框架、路由器、元件庫或套件管理器。新增依賴或改建置設定前，先檢查現有 manifest 與 lockfile，並沿用已鎖定的版本。讀取 YAML 與 Markdown 所需的 parser、Vite plugin 或渲染工具，依下方內容規則選用與目前 Vite/TypeScript 相容的方案，並使用 pnpm 管理。
+未經需求不要替換上述框架、路由器、元件庫或套件管理器。新增依賴或改建置設定前，先檢查 `package.json`、`pnpm-lock.yaml` 與 `vite.config.ts`，並沿用已鎖定的版本與指令。
 
-## 目標專案架構
-
-遷移後採用以下分層；若現有專案已有清楚且一致的命名，可沿用而不必為了符合樹狀圖任意搬動檔案。
+## 目前專案架構
 
 ```text
 .
-├─ public/                       # 不需打包處理的靜態檔案，如 favicon、音檔、圖片
+├─ .github/workflows/
+│  └─ deploy.yml                 # GitHub Pages 自動建置與部署流程
+├─ public/                       # 不需打包處理的靜態檔案
+│  ├─ favicon.png                # 網站圖示與 Apple Touch 圖示
 │  └─ images/
-│     ├─ articles/               # 文章圖片，依文章 slug 分子資料夾
-│     └─ profile/                # 個人照片與網站共用圖片
+│     └─ profile/                # 個人照片與網站共用圖片（如 avatar-sketch.jpg）
+├─ scripts/
+│  ├─ validate-content.mjs       # build 前驗證 YAML、frontmatter、slug 與本機素材路徑
+│  └─ copy-404.mjs               # build 後複製 dist/index.html 為 dist/404.html 支援 SPA 路由
 ├─ src/
 │  ├─ routes/                    # TanStack Router 檔案式路由
-│  │  ├─ __root.tsx             # 根路由、全站 shell
-│  │  ├─ index.tsx              # 首頁
-│  │  ├─ about.tsx              # 關於我
-│  │  ├─ experience.tsx         # 經歷
-│  │  ├─ projects.tsx           # 專案列表
+│  │  ├─ __root.tsx              # 根路由、head 設定、全站 shell 與 404 頁面
+│  │  ├─ index.tsx               # 首頁（自我介紹、統計卡片、音樂清單、近期動態、最新文章與精選專案）
+│  │  ├─ about.tsx               # 關於我（簡介、學歷、比賽、社團、工作、技能）
+│  │  ├─ projects.tsx            # 專案列表與五星評分互動
 │  │  ├─ articles/
-│  │  │  ├─ index.tsx           # 文章列表
-│  │  │  └─ $slug.tsx           # 單篇文章
-│  │  ├─ interests.tsx          # 個人興趣
-│  │  └─ contact.tsx            # 聯絡
+│  │  │  ├─ index.tsx            # 文章列表與標籤篩選
+│  │  │  └─ $slug.tsx            # 單篇文章正文與標籤
+│  │  ├─ interests/
+│  │  │  ├─ index.tsx            # 個人興趣總覽
+│  │  │  └─ $slug.tsx            # 單一興趣分類詳細頁
+│  │  └─ contact.tsx             # 友站列表（固定副標）與聯絡方式
 │  ├─ components/
-│  │  ├─ layout/                # SiteHeader、SiteNav、SiteFooter、頁面容器
-│  │  ├─ ui/                    # 封裝 Base UI 的共用基礎元件
-│  │  └─ content/               # 專案卡片、文章摘要、時間軸等展示元件
+│  │  ├─ layout/                 # SiteLayout、SiteHeader、SiteNav、SiteFooter、SidebarSocials
+│  │  ├─ ui/                     # button、DecodeText、LoaderMorphing、StarRating、TiltCard
+│  │  └─ content/                # ArticleCard、ExperienceSection、MarkdownContent、MusicPlayer、PageHeading、ProjectCard
 │  ├─ content/
-│  │  ├─ articles/              # 文章正文：Markdown（.md）
-│  │  ├─ projects.yaml          # 專案列表與中繼資料
-│  │  ├─ experience.yaml        # 經歷、學歷、技能
-│  │  ├─ interests.yaml         # 興趣項目
-│  │  └─ site.yaml              # 個人簡介、聯絡方式與網站設定
+│  │  ├─ articles/               # 文章正文：Markdown（.md）
+│  │  ├─ site.yaml               # 名稱、頭像、別名、標語、簡介、音樂播放清單與側欄社群連結
+│  │  ├─ experience.yaml         # 學歷、比賽、社團、工作與技能
+│  │  ├─ projects.yaml           # 專案列表與中繼資料
+│  │  ├─ interests.yaml          # 興趣分類與內容
+│  │  └─ friends.yaml            # 友站列表資料
 │  ├─ lib/
-│  │  ├─ content.ts             # 載入、解析及整理內容資料
-│  │  ├─ content-schema.ts      # YAML/Markdown 中繼資料的型別與驗證
-│  │  └─ utils.ts               # cn() 等共用工具
+│  │  ├─ content.ts              # 載入、解析、驗證與排序所有 YAML/Markdown 內容
+│  │  ├─ content-schema.ts       # Zod schema 與共用 TypeScript 型別
+│  │  └─ utils.ts                # cn() 等共用工具
 │  ├─ styles/
-│  │  └─ globals.css            # Tailwind v4 入口、全站 tokens 與基礎樣式
-│  ├─ router.tsx                # Router 建立與設定
-│  └─ routeTree.gen.ts          # 自動產生；不可手動編輯
+│  │  └─ globals.css             # Tailwind v4 入口、全站 tokens 與樣式
+│  ├─ main.tsx                   # React 入口與 Router 掛載
+│  ├─ router.tsx                 # Router 建立與 basepath（/afish-web）設定
+│  └─ routeTree.gen.ts           # TanStack Router 自動產生；不可手動編輯
 ├─ index.html
 ├─ vite.config.ts
 ├─ tsconfig.json
@@ -64,57 +75,48 @@ JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁、�
 
 ## 內容格式與載入規則
 
-- 可由網站編輯者新增或更新的文案與資料應放在 `src/content/` 的 YAML 或 Markdown 檔，不要把主要內容硬編碼在 React route 或展示元件中。
-- 使用 YAML（`.yaml`）存放欄位固定、需要列表或排序的結構化資料：`site.yaml` 存個人簡介、聯絡方式及網站設定；`projects.yaml` 存專案；`experience.yaml` 存工作、學歷與技能；`interests.yaml` 存興趣。每筆資料需有穩定且唯一的 `id` 或 `slug`，欄位結構須由 schema 定義。
-- 使用 Markdown（`.md`）存文章正文，一篇文章一個檔案，放在 `src/content/articles/`。每篇文章開頭使用 YAML frontmatter，至少包含 `title`、`date`、`description`，並使用 `slug` 或以檔名作為唯一 slug。正文可使用標題、段落、清單、連結與圖片等支援的 Markdown 語法。
-- 圖片檔案放在 `public/images/`：文章圖片依文章 slug 放入 `public/images/articles/<slug>/`，共用個人照片或網站圖片放入 `public/images/profile/` 或合適的子資料夾。使用描述性、小寫、以連字號分隔的檔名；優先使用適合網頁的壓縮格式（如 WebP、AVIF 或已最佳化的 JPEG/PNG）。
-- 在 Markdown 中用標準圖片語法插入圖片並提供有意義的替代文字，例如 `![在湖邊拍攝的夕陽](images/articles/first-post/sunset.webp)`。內容載入/渲染層須依網站部署 base path 將相對圖片路徑解析到 `public/`；避免寫死網域或以 `/images/...` 假設網站部署在網域根目錄，確保 GitHub Pages 專案路徑部署可正常顯示。
-- 裝飾性圖片使用空替代文字（`![](路徑)`）；若圖片承載資訊，替代文字須描述其內容或用途。圖片連結要檢查目標檔案存在、大小寫一致；不可只加入無效路徑。
-- 日期使用 ISO `YYYY-MM-DD` 格式。列表排序由程式明確依日期或 `order` 欄位排序，不依賴 YAML 檔案中的偶然排列或作業系統檔案順序。
-- 建立單一內容載入層（`src/lib/content.ts`），由它載入 YAML 與 Markdown、解析 frontmatter、產生文章列表和單篇文章資料。React routes/components 只消費已解析且型別明確的資料，不在多個頁面重複讀檔或解析。
-- Vite 對 YAML/Markdown 的載入須使用明確設定且與 production build 相容的 parser/plugin。Markdown 顯示前須經可信任的 Markdown renderer 轉為 React 可呈現內容；不要直接把未處理的原始字串插入 HTML。若支援 HTML，預設關閉或使用可靠的清理流程。
-- 在載入時驗證 YAML 欄位、frontmatter、日期、必要字串與唯一 slug；錯誤訊息應指出來源檔名和欄位，讓編輯者容易修正。新增內容格式或欄位時，同步更新 schema 與必要文件。
-- Vite 的 glob 匯入或 plugin 設定應集中在內容載入層；不要在每個 route 自行使用 `import.meta.glob`、檔案讀取或 YAML/Markdown parser。
-- 新增文章時只需新增 Markdown 檔；文章列表與單篇文章路由應由同一內容來源產生。新增專案、經歷、興趣或基本資料時修改相應 YAML 檔，不需複製 JSX 卡片。
+- 可由網站編輯者新增或更新的文案與資料應放在 `src/content/` 的 YAML 或 Markdown 檔，不要把主要內容硬編碼在 React route 或展示元件中；UI 明確規定固定文案者除外（例如 `/contact` 友站列表副標題固定為 `程式小白!努力升級!向各位大老看齊!`）。
+- 使用 YAML（`.yaml`）存放結構化資料：
+  - `site.yaml`：網站名稱、頭像（`avatar`、`avatarAlt`）、別名（`aliases`）、標語（`tagline` 支援字串或字串陣列）、簡介（`introduction`）、所在地、`contact`、`musicIntro`、`music`（曲目清單，目前以 Spotify 連結搭配播放介面呈現）、`socials`（側邊欄社群圖示，支援 `href` 外部連結或 `copyValue` 點擊複製），以及 `competitions`（首頁「最近在忙...」會彙整此欄與 `experience.yaml` 中含「報名中」的競賽項目）。
+  - `projects.yaml`：專案清單（`slug`、`title`、`description`、`date`、`order`、`tags`、`links`、`featured`）。專案卡片目前不顯示標籤（不渲染 `tags`）；首頁「爆肝製作中」會優先顯示 `featured: true` 的專案。
+  - `experience.yaml`：工作（`work`）、學歷（`education`）、社團（`clubs`）、比賽（`competitions`）與技能（`skills`），皆於 `/about` 頁呈現。每個經歷項目支援 `id`、`period`、`title`、`organization`、`description`、`details`（字串或 `{ period, text }`）與 `order`。
+  - `interests.yaml`：個人興趣清單（`id`、`title`、`description`、`paragraphs`、`details`、`links`、`order`），產生 `/interests` 總覽與 `/interests/$slug` 分頁。
+  - `friends.yaml`：友站清單（`id`、`name`、`description`、`avatar`、`links`、`order`），顯示於 `/contact` 頁的格狀卡片。
+- 使用 Markdown（`.md`）存放文章正文，一篇文章一個檔案，放在 `src/content/articles/`。每篇文章開頭須有 YAML frontmatter，至少包含 `title`、`date`、`description`，可選填 `slug`、`tags`（文章列表 `/articles` 支援依標籤篩選，卡片與內文頁皆顯示標籤）、`order`、`image`、`imageAlt`（有 `image` 時必填）。
+- 圖片檔案放在 `public/images/`：共用個人圖片放入 `public/images/profile/`；若有文章圖片，依文章 slug 放入 `public/images/articles/<slug>/`。使用描述性、小寫、連字號分隔的檔名，優先使用 WebP、AVIF 或已最佳化的 JPEG/PNG。勿在 `public/` 留下空的 `.gitkeep` 等佔位檔，避免被打包複製至 `dist/`。
+- 在 Markdown 中用標準圖片語法插入圖片並提供有意義的替代文字，例如 `![在湖邊拍攝的夕陽](images/articles/first-post/sunset.webp)`。所有本機資源路徑須透過 `assetUrl()` 依 `import.meta.env.BASE_URL` 解析；避免寫死 `/images/...`，確保 GitHub Pages 子路徑部署正常顯示。
+- 裝飾性圖片使用空替代文字（`![](路徑)`）；承載資訊的圖片須提供具體替代文字。`scripts/validate-content.mjs` 會在建置時檢查本機圖片／素材檔案存在且大小寫完全一致（外部 `http(s)://` 連結會跳過本機檢查）。
+- 日期使用 ISO `YYYY-MM-DD` 格式，且須為有效日曆日期。列表排序由 `src/lib/content.ts` 依 `order`、日期與 `id`/`slug` 明確排序，不依賴檔案順序。
+- `src/lib/content.ts` 是唯一的內容載入層；`import.meta.glob`、YAML/frontmatter 解析與驗證錯誤格式皆集中於此，React routes 與元件只消費已驗證且型別明確的資料。
+- Markdown 正文透過 `MarkdownContent`（`react-markdown` + `remark-gfm`）轉為 React 元素；不直接插入未處理的原始 HTML，本機相對圖片路徑會自動交由 `assetUrl()` 解析。
 
 ## 架構規則
 
-- `src/routes/` 只負責路由、載入頁面資料與組合頁面；共用版面和可重用 UI 放在 `components/`。
-- TanStack Router 的路徑和檔名需遵循 file-based routing 慣例。`routeTree.gen.ts` 由工具產生；修改路由後透過既有 pnpm script 更新，不直接手改產生檔。
-- 重複的導覽列和頁尾由根路由共用 shell 提供。個別 route 設定正確的頁面標題、導覽目前狀態與必要的 metadata。
-- `components/ui/` 封裝 Base UI 元件時保留其鍵盤操作、焦點管理與 ARIA 行為。`components/content/` 放網站領域專用的展示元件，不與基礎 UI 混在一起。
-- `lib/utils.ts` 提供 `cn()`，以 `clsx` 組合條件 class 並交由 `tailwind-merge` 解決 Tailwind 衝突；不要重複建立 helper。
-- Tailwind CSS v4 使用 CSS-first 設定；全站顏色、字體與共用樣式集中在 `globals.css`。延續黑底、白／灰文字、淺藍強調色，以及 Noto Sans TC／Noto Serif TC 的視覺識別。
-- TypeScript 避免不必要的 `any`；共用資料結構明確定型，元件 props 應可讀且範圍精簡。
+- `src/routes/` 只負責路由、頁面 metadata（`head`）與版面組合；共用外框與元件放在 `src/components/`。
+- 側欄與行動版導覽順序固定為：`home`（`/`）、`about`（`/about`）、`blog`（`/articles`）、`project`（`/projects`）、`interest`（`/interests`）、`friends`（`/contact`）。底部透過 `SidebarSocials` 呈現社群圖示（包含 Discord ID 點擊複製與下方提示）。
+- `/experience` 不作為獨立 App 路由；所有經歷內容統一呈現於 `/about`。
+- TanStack Router 的檔案命名須遵循 file-based routing 慣例；`src/routeTree.gen.ts` 由外掛／Vite 自動產生，不可手動修改。
+- `components/ui/` 封裝互動與基礎 UI 元件時，須保留 Base UI 的鍵盤操作、焦點管理與 ARIA 行為；`components/content/` 放網站領域專用展示元件。
+- `src/lib/utils.ts` 提供 `cn()`，以 `clsx` 與 `tailwind-merge` 合併 class；不要重複建立同功能 helper。
+- Tailwind CSS v4 使用 CSS-first 設定；全站 tokens、顏色、字體與版面樣式集中在 `src/styles/globals.css`，延續黑底（`#000000`）、白／灰文字（`#ececec` / `#9ba1a8`）、淺藍強調色（`#8fcbff`）與 Noto Sans TC／Noto Serif TC 視覺識別。
+- TypeScript 維持 `strict`、`noUnusedLocals`、`noUnusedParameters`；避免不必要的 `any`。
 
-## 現有網站內容與遷移參考
+## 內容原則
 
-目前 `C:\afish-web\` 根目錄仍是靜態網站，尚未建立 React/Vite 檔案：
-
-- `index.html`：首頁、自我介紹、音樂播放清單、統計與最新內容。
-- `about me.html`：關於我、經歷、學歷與技能。
-- `project.html`：專案列表。
-- `artisles.html`：文章列表；檔名有拼字錯誤。新路由可用正確的 `/articles`，但遷移時要保留舊網址的相容導向。
-- `articles/`：個別文章，目前包含 `first-post.html`。
-- `interest.html`：個人興趣。
-- `contact.html`：聯絡方式。
-- `home.html`：轉址至 `index.html` 的舊首頁別名。
-- `experience.html`：目前空白預留頁。
-- `style.css`、`script.js`：目前網站的外觀和互動參考。
-
-遷移時保留網站內容和品牌識別。原首頁有年份、專案數、文章數、競賽數、音樂播放清單等互動；逐項確認哪些要保留並在新架構實作。音樂引用 `music/` 下的音檔，但目前專案未包含該資料夾或音檔，不要假設素材存在。範例職業、學經歷和聯絡資料不是已核實的個人事實，不得擅自改成真實陳述。
+- 未經核實的個人經歷、職業、學歷與聯絡資訊不得擅自編造或當作真實事實寫入內容。
 
 ## 可存取性與內容
 
 - 使用語意化 HTML，頁面維持清楚的標題階層與繁體中文內容。
-- 互動控制項須可用鍵盤操作、有可見焦點和可存取名稱；保留 Base UI 的可存取行為。
-- Lucide 裝飾圖示對輔助科技隱藏；具有操作意義的圖示須提供名稱。
-- 品牌名稱維持 `JustAfish`。避免在使用者介面加入建置、框架等實作細節。
+- 互動控制項須可用鍵盤操作、具備 `:focus-visible` 焦點樣式與適當的 ARIA 標記（例如文章標籤篩選與近期動態滾輪按鈕的 `aria-pressed`、Discord 複製提示的 `aria-live="polite"`）。
+- Lucide 與社群裝飾圖示在有文字標籤或外層按鈕已提供 `aria-label` 時加上 `aria-hidden="true"`。
+- 品牌名稱對外呈現維持 `justAfish`／`JustAfish`；避免在使用者介面露出建置工具或框架實作細節。
 
 ## 套件與指令
 
-- 套件安裝、移除、執行 scripts 一律使用 pnpm。
-- 先讀 `package.json`、`pnpm-lock.yaml` 與 Vite 設定，再使用 repo 已定義的指令；不要猜測 scripts。
-- 若目標架構尚未落地，先確認遷移範圍並逐步建立必要設定；套件管理檔只能是 pnpm 格式。
+先檢視 `package.json` 中的 scripts 再執行；所有依賴管理與腳本一律使用 pnpm：
 
-
+- `pnpm dev`：啟動 Vite 本機開發伺服器並同步更新 `src/routeTree.gen.ts`
+- `pnpm typecheck`：執行 `tsc --noEmit` 型別檢查
+- `pnpm build`：執行 `node scripts/validate-content.mjs && vite build && node scripts/copy-404.mjs`（驗證內容與本機路徑、產生 `dist/` 與 GitHub Pages SPA `404.html`）
+- `pnpm preview`：預覽建置後的 `dist/` 靜態產物

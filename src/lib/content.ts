@@ -3,12 +3,14 @@ import { ZodError } from 'zod'
 import {
   articleFrontmatterSchema,
   experienceSchema,
+  friendsSchema,
   interestsSchema,
   projectsSchema,
   siteSchema,
   type Article,
   type ExperienceData,
   type ExperienceEntry,
+  type Friend,
   type Interest,
   type Project,
   type SiteData,
@@ -84,6 +86,9 @@ export const site: SiteData = {
   music: [...rawSite.music].sort(
     (a, b) => compareOrder(a.order, b.order) || a.title.localeCompare(b.title),
   ),
+  socials: [...rawSite.socials].sort(
+    (a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id),
+  ),
 }
 
 export const projects: Project[] = loadYaml('projects.yaml', projectsSchema).sort(
@@ -109,6 +114,10 @@ export const interests: Interest[] = loadYaml(
   'interests.yaml',
   interestsSchema,
 ).sort((a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id))
+
+export const friends: Friend[] = loadYaml('friends.yaml', friendsSchema).sort(
+  (a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id),
+)
 
 export const articles: Article[] = Object.entries(markdownFiles)
   .map(([file, source]) => {
@@ -146,6 +155,10 @@ for (const article of articles) {
 
 export function getArticle(slug: string): Article | undefined {
   return articles.find((article) => article.slug === slug)
+}
+
+export function getInterest(id: string): Interest | undefined {
+  return interests.find((item) => item.id === id)
 }
 
 export function assetUrl(path: string): string {

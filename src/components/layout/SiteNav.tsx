@@ -1,12 +1,12 @@
 import { Link } from '@tanstack/react-router'
 
-export const NAV_LINKS = [
+const NAV_LINKS = [
   { to: '/', label: 'home' },
   { to: '/about', label: 'about' },
+  { to: '/articles', label: 'blog' },
   { to: '/projects', label: 'project' },
-  { to: '/articles', label: 'article' },
   { to: '/interests', label: 'interest' },
-  { to: '/contact', label: 'contact' },
+  { to: '/contact', label: 'friends' },
 ] as const
 
 type SiteNavProps = {

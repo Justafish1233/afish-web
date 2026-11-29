@@ -1,17 +1,10 @@
 import type { Project } from '../../lib/content-schema'
 
-export function ProjectCard({ project }: { project: Project; index?: number }) {
+export function ProjectCard({ project }: { project: Project }) {
   return (
     <article className="project-card">
       <h2>{project.title}</h2>
       <p>{project.description}</p>
-      {project.tags.length > 0 && (
-        <ul className="tag-list" aria-label={`${project.title} 使用的技術`}>
-          {project.tags.map((tag) => (
-            <li key={tag}>{tag}</li>
-          ))}
-        </ul>
-      )}
       {project.links.length > 0 && (
         <ul className="inline-links">
           {project.links.map((link) => {
