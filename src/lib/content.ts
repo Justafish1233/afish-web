@@ -110,10 +110,22 @@ export const experience: ExperienceData = {
   ),
 }
 
-export const interests: Interest[] = loadYaml(
-  'interests.yaml',
-  interestsSchema,
-).sort((a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id))
+function sortByOrderAndId<T extends { id: string; order?: number }>(
+  items: T[],
+): T[] {
+  return [...items].sort(
+    (a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id),
+  )
+}
+
+export const interests: Interest[] = loadYaml('interests.yaml', interestsSchema)
+  .map((item) => ({
+    ...item,
+    bookshelf: sortByOrderAndId(item.bookshelf),
+    gameLibrary: sortByOrderAndId(item.gameLibrary),
+    vtubers: sortByOrderAndId(item.vtubers),
+  }))
+  .sort((a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id))
 
 export const friends: Friend[] = loadYaml('friends.yaml', friendsSchema).sort(
   (a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id),
@@ -159,6 +171,11 @@ export function getArticle(slug: string): Article | undefined {
 
 export function getInterest(id: string): Interest | undefined {
   return interests.find((item) => item.id === id)
+}
+
+export function getBook(bookId: string) {
+  const reading = getInterest('reading')
+  return reading?.bookshelf.find((book) => book.id === bookId)
 }
 
 export function assetUrl(path: string): string {

@@ -86,6 +86,25 @@ for (const [name, schema] of yamlSchemas) {
         }
       }
     }
+    if (name === 'interests.yaml') {
+      for (const interest of result) {
+        for (const book of interest.bookshelf) {
+          if (book.cover) {
+            checkPublicAsset(relPath, book.cover, '書櫃封面')
+          }
+        }
+        for (const game of interest.gameLibrary) {
+          if (game.cover) {
+            checkPublicAsset(relPath, game.cover, '遊戲封面')
+          }
+        }
+        for (const vtuber of interest.vtubers) {
+          if (vtuber.avatar) {
+            checkPublicAsset(relPath, vtuber.avatar, 'Vtuber 圖片')
+          }
+        }
+      }
+    }
   } catch (error) {
     errors.push(...formatZodIssues(relPath, error))
   }

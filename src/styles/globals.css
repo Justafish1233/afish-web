@@ -1883,24 +1883,71 @@ h3 {
 
 .interest-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2.5rem 3rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
 }
 
 .interest-card {
-  border-top: 1px solid var(--line);
-  padding-top: 1.25rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 1rem;
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.interest-card:hover {
+  border-color: rgba(149, 209, 255, 0.55);
+  transform: translateY(-2px);
 }
 
 .interest-card-link {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.25rem;
   color: inherit;
   text-decoration: none;
 }
 
+.interest-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+
+.interest-card-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.55rem;
+  background: rgba(149, 209, 255, 0.14);
+  color: var(--accent);
+}
+
+.interest-zone-badge {
+  font-size: 0.78rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.interest-zone-pill {
+  margin-left: auto;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .interest-card h2 {
-  font-size: 1.2rem;
-  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  margin-bottom: 0.45rem;
   color: var(--text);
   transition: color 0.2s ease;
 }
@@ -1912,10 +1959,551 @@ h3 {
 .interest-card p {
   margin: 0;
   color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.interest-card-cta {
+  margin-top: auto;
+  padding-top: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--accent);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.interest-detail-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.interest-detail-nav .back-link {
+  margin-bottom: 0;
+}
+
+.interest-zone-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.interest-zone-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 999px;
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.interest-zone-tab:hover,
+.interest-zone-tab.is-active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(149, 209, 255, 0.14);
 }
 
 .interest-detail-prose {
   margin-top: 2rem;
+}
+
+.interest-zone {
+  margin-top: 2.5rem;
+}
+
+.interest-zone-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.interest-zone-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+}
+
+.interest-zone-icon {
+  display: inline-grid;
+  place-items: center;
+  color: var(--accent);
+}
+
+.interest-zone-count {
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.shelf-empty-showcase {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.6rem;
+  padding: 2.25rem 1.5rem;
+  border: 1px dashed rgba(149, 209, 255, 0.35);
+  border-radius: 1rem;
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.shelf-empty-spines {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  height: 2.4rem;
+  margin-bottom: 0.25rem;
+}
+
+.shelf-empty-spines span {
+  display: block;
+  width: 0.65rem;
+  border-radius: 0.2rem;
+  background: rgba(149, 209, 255, 0.28);
+  border: 1px solid rgba(149, 209, 255, 0.45);
+}
+
+.shelf-empty-spines span:nth-child(1) { height: 2rem; }
+.shelf-empty-spines span:nth-child(2) { height: 2.4rem; background: rgba(149, 209, 255, 0.4); }
+.shelf-empty-spines span:nth-child(3) { height: 1.75rem; }
+.shelf-empty-spines span:nth-child(4) { height: 2.2rem; transform: rotate(-7deg); }
+
+.shelf-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.85rem;
+  background: rgba(149, 209, 255, 0.14);
+  color: var(--accent);
+}
+
+.shelf-empty-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.shelf-empty-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.bookshelf-grid,
+.game-library-grid,
+.vtuber-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.bookshelf-card,
+.game-card,
+.vtuber-card {
+  border: 1px solid var(--surface-border);
+  border-radius: 1rem;
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  padding: 1.15rem;
+}
+
+.bookshelf-card {
+  border-bottom: 3px solid rgba(149, 209, 255, 0.32);
+  padding: 0;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.bookshelf-card:hover {
+  border-color: rgba(149, 209, 255, 0.6);
+  transform: translateY(-2px);
+}
+
+.bookshelf-card-link {
+  display: flex;
+  gap: 1rem;
+  height: 100%;
+  padding: 1.15rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.bookshelf-card:hover .bookshelf-body h3 {
+  color: var(--accent);
+}
+
+.bookshelf-card-cta {
+  margin-top: auto;
+  padding-top: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.shelf-quote-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.bookshelf-cover {
+  width: 4.5rem;
+  height: 6.4rem;
+  border-radius: 0.45rem;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--surface-border);
+}
+
+.bookshelf-spine-mark {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 5.2rem;
+  border-radius: 0.45rem;
+  border-left: 4px solid var(--accent);
+  background: rgba(149, 209, 255, 0.1);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.bookshelf-body,
+.game-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.bookshelf-body h3,
+.game-card-body h3,
+.vtuber-name-row h3 {
+  font-size: 1.08rem;
+  color: var(--text);
+}
+
+.game-cover {
+  width: 100%;
+  height: 9.5rem;
+  object-fit: cover;
+  border-radius: 0.65rem;
+  margin-bottom: 0.85rem;
+  border: 1px solid var(--surface-border);
+}
+
+.game-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
+.shelf-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.shelf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.08rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(149, 209, 255, 0.45);
+  background: rgba(149, 209, 255, 0.14);
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.shelf-badge.is-oshi {
+  border-color: rgba(255, 149, 185, 0.55);
+  background: rgba(255, 149, 185, 0.16);
+  color: #ffc2d6;
+}
+
+.shelf-tag {
+  padding: 0.08rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.shelf-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.shelf-star {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.shelf-star.is-lit {
+  color: #ffd166;
+}
+
+.shelf-submeta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.shelf-note {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.shelf-link {
+  margin-top: auto;
+  padding-top: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.86rem;
+  width: fit-content;
+}
+
+.vtuber-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.vtuber-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.vtuber-avatar,
+.vtuber-avatar-placeholder {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid var(--surface-border);
+}
+
+.vtuber-avatar {
+  object-fit: cover;
+}
+
+.vtuber-avatar-placeholder {
+  display: grid;
+  place-items: center;
+  background: rgba(149, 209, 255, 0.12);
+  color: var(--accent);
+}
+
+.vtuber-identity {
+  min-width: 0;
+}
+
+.vtuber-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.vtuber-links {
+  margin-top: auto;
+}
+
+/* ---------- 書籍詳細頁（書摘與完整書評） ---------- */
+
+.book-detail-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.35rem;
+  padding: 1.4rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 1rem;
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.book-detail-cover {
+  width: 6.5rem;
+  height: 9.2rem;
+  border-radius: 0.55rem;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--surface-border);
+}
+
+.book-detail-spine {
+  display: grid;
+  place-items: center;
+  width: 5.2rem;
+  height: 7.8rem;
+  border-radius: 0.55rem;
+  border-left: 5px solid var(--accent);
+  background: rgba(149, 209, 255, 0.12);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.book-detail-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.book-detail-meta h1 {
+  font-size: clamp(1.65rem, 3.6vw, 2.35rem);
+  color: var(--text);
+}
+
+.book-detail-author {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.96rem;
+}
+
+.book-detail-section {
+  margin-top: 2.5rem;
+}
+
+.book-quote-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.95rem;
+}
+
+.book-quote-card {
+  padding: 1.15rem 1.35rem;
+  border: 1px solid var(--surface-border);
+  border-left: 3px solid var(--accent);
+  border-radius: 0.9rem;
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.book-quote-text {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  line-height: 1.85;
+  color: var(--text);
+}
+
+.book-quote-meta {
+  margin-top: 0.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+}
+
+.book-quote-page {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(149, 209, 255, 0.14);
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.book-quote-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.book-review-card {
+  padding: 1.4rem 1.6rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 1rem;
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.book-review-lead {
+  margin: 0 0 1.15rem;
+  padding-bottom: 0.95rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 0.98rem;
+}
+
+.book-review-fallback {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.95;
+}
+
+.book-section-empty {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 1px dashed rgba(149, 209, 255, 0.3);
+  border-radius: 0.85rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.book-pager {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+.book-pager-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+
+.book-pager-link.is-next {
+  margin-left: auto;
 }
 
 /* ---------- 友站列表卡片格線 ---------- */
@@ -2225,8 +2813,15 @@ h3 {
     gap: 0.2rem;
   }
 
-  .interest-grid {
+  .interest-grid,
+  .bookshelf-grid,
+  .game-library-grid,
+  .vtuber-grid {
     grid-template-columns: 1fr;
+  }
+
+  .book-detail-hero {
+    flex-direction: column;
   }
 }
 

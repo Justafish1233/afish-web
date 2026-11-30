@@ -15,6 +15,10 @@ function isValidIsoDate(value: string): boolean {
 }
 
 const text = z.string().trim().min(1, '不可為空字串')
+const labelOrNumberText = z.preprocess(
+  (value) => (typeof value === 'number' ? String(value) : value),
+  text,
+)
 const isoDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, '日期格式必須為 YYYY-MM-DD')
@@ -207,6 +211,57 @@ export const experienceSchema = z.object({
     }),
 })
 
+const ratingField = z.number().int().min(1).max(5).optional()
+
+const bookQuoteSchema = z.union([
+  text,
+  z.object({
+    text,
+    page: labelOrNumberText.optional(),
+    note: z.string().trim().min(1).optional(),
+  }),
+])
+
+const bookshelfItemSchema = z.object({
+  id: labelOrNumberText,
+  title: labelOrNumberText,
+  author: z.string().trim().min(1).optional(),
+  category: z.string().trim().min(1).optional(),
+  status: z.string().trim().min(1).optional(),
+  rating: ratingField,
+  cover: z.string().trim().min(1).optional(),
+  note: z.string().trim().min(1).optional(),
+  quotes: z.array(bookQuoteSchema).default([]),
+  review: z.union([text, z.array(text).min(1)]).optional(),
+  link: linkSchema.optional(),
+  order: orderField,
+})
+
+const gameLibraryItemSchema = z.object({
+  id: labelOrNumberText,
+  title: labelOrNumberText,
+  platform: z.string().trim().min(1).optional(),
+  genre: z.string().trim().min(1).optional(),
+  status: z.string().trim().min(1).optional(),
+  rating: ratingField,
+  cover: z.string().trim().min(1).optional(),
+  note: z.string().trim().min(1).optional(),
+  link: linkSchema.optional(),
+  order: orderField,
+})
+
+const vtuberItemSchema = z.object({
+  id: text,
+  name: text,
+  affiliation: z.string().trim().min(1).optional(),
+  oshi: z.boolean().default(false),
+  avatar: z.string().trim().min(1).optional(),
+  tags: z.array(text).default([]),
+  note: z.string().trim().min(1).optional(),
+  links: z.array(linkSchema).default([]),
+  order: orderField,
+})
+
 export const interestsSchema = z
   .array(
     z.object({
@@ -216,6 +271,18 @@ export const interestsSchema = z
       paragraphs: z.array(text).default([]),
       details: z.array(text).default([]),
       links: z.array(linkSchema).default([]),
+      bookshelf: z
+        .array(bookshelfItemSchema)
+        .default([])
+        .superRefine((items, ctx) => ensureUniqueIds(items, ctx, '書櫃')),
+      gameLibrary: z
+        .array(gameLibraryItemSchema)
+        .default([])
+        .superRefine((items, ctx) => ensureUniqueIds(items, ctx, '遊戲庫')),
+      vtubers: z
+        .array(vtuberItemSchema)
+        .default([])
+        .superRefine((items, ctx) => ensureUniqueIds(items, ctx, 'Vtuber')),
       order: orderField,
     }),
   )
@@ -289,6 +356,10 @@ export type ExperienceData = z.infer<typeof experienceSchema>
 export type ExperienceEntry = ExperienceData['work'][number]
 export type ExperienceDetail = ExperienceEntry['details'][number]
 export type Interest = z.infer<typeof interestsSchema>[number]
+export type BookItem = Interest['bookshelf'][number]
+export type BookQuote = BookItem['quotes'][number]
+export type GameItem = Interest['gameLibrary'][number]
+export type VtuberItem = Interest['vtubers'][number]
 export type Friend = z.infer<typeof friendsSchema>[number]
 export type MusicTrack = SiteData['music'][number]
 export type SocialItem = SiteData['socials'][number]
