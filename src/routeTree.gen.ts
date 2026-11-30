@@ -17,6 +17,7 @@ import { Route as ArticlesIndexRouteImport } from './routes/articles/index'
 import { Route as ArticlesSlugRouteImport } from './routes/articles/$slug'
 import { Route as InterestsIndexRouteImport } from './routes/interests/index'
 import { Route as InterestsSlugRouteImport } from './routes/interests/$slug'
+import { Route as InterestsReadingBookIdRouteImport } from './routes/interests/reading/$bookId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +59,11 @@ const InterestsSlugRoute = InterestsSlugRouteImport.update({
   path: '/interests/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InterestsReadingBookIdRoute = InterestsReadingBookIdRouteImport.update({
+  id: '/interests/reading/$bookId',
+  path: '/interests/reading/$bookId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/interests/$slug': typeof InterestsSlugRoute
   '/articles/': typeof ArticlesIndexRoute
   '/interests/': typeof InterestsIndexRoute
+  '/interests/reading/$bookId': typeof InterestsReadingBookIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/interests/$slug': typeof InterestsSlugRoute
   '/articles': typeof ArticlesIndexRoute
   '/interests': typeof InterestsIndexRoute
+  '/interests/reading/$bookId': typeof InterestsReadingBookIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/interests/$slug': typeof InterestsSlugRoute
   '/articles/': typeof ArticlesIndexRoute
   '/interests/': typeof InterestsIndexRoute
+  '/interests/reading/$bookId': typeof InterestsReadingBookIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/interests/$slug'
     | '/articles/'
     | '/interests/'
+    | '/interests/reading/$bookId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/interests/$slug'
     | '/articles'
     | '/interests'
+    | '/interests/reading/$bookId'
   id:
     | '__root__'
     | '/'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/interests/$slug'
     | '/articles/'
     | '/interests/'
+    | '/interests/reading/$bookId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +144,7 @@ export interface RootRouteChildren {
   InterestsSlugRoute: typeof InterestsSlugRoute
   ArticlesIndexRoute: typeof ArticlesIndexRoute
   InterestsIndexRoute: typeof InterestsIndexRoute
+  InterestsReadingBookIdRoute: typeof InterestsReadingBookIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InterestsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/interests/reading/$bookId': {
+      id: '/interests/reading/$bookId'
+      path: '/interests/reading/$bookId'
+      fullPath: '/interests/reading/$bookId'
+      preLoaderRoute: typeof InterestsReadingBookIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -204,6 +224,7 @@ const rootRouteChildren: RootRouteChildren = {
   InterestsSlugRoute: InterestsSlugRoute,
   ArticlesIndexRoute: ArticlesIndexRoute,
   InterestsIndexRoute: InterestsIndexRoute,
+  InterestsReadingBookIdRoute: InterestsReadingBookIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

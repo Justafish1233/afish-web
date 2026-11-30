@@ -1,11 +1,12 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import { useReducedMotion } from 'motion/react'
 
-const SVG_WIDTH = 64
+const SVG_WIDTH = 96
 const SVG_HEIGHT = 600
 const CENTER_X = SVG_WIDTH / 2
 const WAVE_OVERHANG = CENTER_X
-const MAX_EXCURSION = 26
+const MIN_EXCURSION = -24
+const MAX_EXCURSION = 42
 const STEPS = 72
 const DEFAULT_BPM = 132
 const STRAIGHT_PATH = `M ${CENTER_X} 0 L ${CENTER_X} ${SVG_HEIGHT}`
@@ -47,7 +48,7 @@ function sampleOffsets(getOffset: (u: number) => number): number[] {
     const edgeFade = Math.pow(Math.sin(u * Math.PI), 0.35)
     offsets.push(
       Math.max(
-        -MAX_EXCURSION,
+        MIN_EXCURSION,
         Math.min(MAX_EXCURSION, getOffset(u) * edgeFade),
       ),
     )
@@ -266,29 +267,30 @@ export function SidebarWave({
       primary.style.strokeWidth = (1.75 + amp * transient * 1.65).toFixed(2)
 
       const phase = songTime * (bpm / 60) * Math.PI
+      const outwardBias = 9 + 6 * Math.min(1, b.sub)
       const primaryOffsets = sampleOffsets((u) => {
         const subWave =
-          (4.2 + 13.5 * b.sub) * Math.sin(u * Math.PI * 2.5 - phase * 0.85)
+          (5.0 + 15.5 * b.sub) * Math.sin(u * Math.PI * 2.5 - phase * 0.85)
         const bassWave =
-          (3.0 + 11.0 * b.bass) * Math.sin(u * Math.PI * 5.0 + phase * 1.4)
+          (3.6 + 13.0 * b.bass) * Math.sin(u * Math.PI * 5.0 + phase * 1.4)
         const midWave =
-          (1.8 + 7.8 * b.mid) * Math.cos(u * Math.PI * 9.5 - phase * 2.3)
+          (2.2 + 8.8 * b.mid) * Math.cos(u * Math.PI * 9.5 - phase * 2.3)
         const trebleWave =
-          (0.9 + 4.8 * b.treble) * Math.sin(u * Math.PI * 17.0 + phase * 4.1)
-        return amp * (subWave + bassWave + midWave + trebleWave)
+          (1.1 + 5.4 * b.treble) * Math.sin(u * Math.PI * 17.0 + phase * 4.1)
+        return amp * (outwardBias + subWave + bassWave + midWave + trebleWave)
       })
 
       const secondaryOffsets = sampleOffsets((u) => {
         const echoBass =
-          (3.2 + 10.5 * b.bass) *
+          (3.6 + 12.0 * b.bass) *
           Math.sin(u * Math.PI * 4.0 + phase * 1.15 + 1.2)
         const echoMid =
-          (2.0 + 7.5 * b.mid) *
+          (2.2 + 8.2 * b.mid) *
           Math.cos(u * Math.PI * 8.0 - phase * 2.0 + 0.6)
         const shimmer =
-          (1.1 + 4.4 * b.treble) *
+          (1.2 + 4.8 * b.treble) *
           Math.sin(u * Math.PI * 15.0 + phase * 3.6)
-        return amp * (echoBass + echoMid + shimmer)
+        return amp * (outwardBias * 0.8 + echoBass + echoMid + shimmer)
       })
 
       primary.setAttribute('d', buildPathFromOffsets(primaryOffsets))

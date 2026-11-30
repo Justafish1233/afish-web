@@ -32,8 +32,8 @@ export function MusicPlayer({
   const spotifyEmbed = getSpotifyEmbedInfo(currentTrack.src)
 
   return (
-    <section className="home-section" aria-label="音樂播放清單">
-      {intro && <p className="music-intro">{intro}</p>}
+    <section className="home-section home-music-section" aria-label="音樂播放清單">
+      {intro && <h3 className="music-intro">{intro}</h3>}
       <div className="music-card">
         <div className="music-header">
           <Disc3

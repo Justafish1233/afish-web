@@ -6,7 +6,7 @@ import {
   articleFrontmatterSchema,
   experienceSchema,
   friendsSchema,
-  interestsSchema,
+  interestItemSchema,
   projectsSchema,
   siteSchema,
 } from '../src/lib/content-schema.ts'
@@ -15,6 +15,7 @@ const root = process.cwd()
 const contentRoot = join(root, 'src', 'content')
 const publicRoot = resolve(root, 'public')
 const articlesDir = join(contentRoot, 'articles')
+const interestsDir = join(contentRoot, 'interests')
 const errors = []
 
 function formatZodIssues(filePath, error) {
@@ -58,7 +59,6 @@ const yamlSchemas = [
   ['site.yaml', siteSchema],
   ['projects.yaml', projectsSchema],
   ['experience.yaml', experienceSchema],
-  ['interests.yaml', interestsSchema],
   ['friends.yaml', friendsSchema],
 ]
 
@@ -84,6 +84,38 @@ for (const [name, schema] of yamlSchemas) {
         if (friend.avatar) {
           checkPublicAsset(relPath, friend.avatar, '友站頭像')
         }
+      }
+    }
+  } catch (error) {
+    errors.push(...formatZodIssues(relPath, error))
+  }
+}
+
+const interestIds = new Set()
+for (const name of readdirSync(interestsDir).filter((file) => file.endsWith('.yaml')).sort()) {
+  const path = join(interestsDir, name)
+  const relPath = relative(root, path)
+  try {
+    const parsed = parseYaml(readFileSync(path, 'utf8'))
+    const interest = interestItemSchema.parse(parsed)
+    if (interestIds.has(interest.id)) {
+      errors.push(`${relPath}：重複的興趣 id「${interest.id}」`)
+    }
+    interestIds.add(interest.id)
+
+    for (const book of interest.bookshelf) {
+      if (book.cover) {
+        checkPublicAsset(relPath, book.cover, '書櫃封面')
+      }
+    }
+    for (const game of interest.gameLibrary) {
+      if (game.cover) {
+        checkPublicAsset(relPath, game.cover, '遊戲封面')
+      }
+    }
+    for (const vtuber of interest.vtubers) {
+      if (vtuber.avatar) {
+        checkPublicAsset(relPath, vtuber.avatar, 'Vtuber 圖片')
       }
     }
   } catch (error) {

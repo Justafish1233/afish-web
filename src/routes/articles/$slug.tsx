@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
 import { MarkdownContent } from '../../components/content/MarkdownContent'
-import { assetUrl, getArticle, site } from '../../lib/content'
+import { assetUrl, countArticleWords, getArticle, site } from '../../lib/content'
 
 export const Route = createFileRoute('/articles/$slug')({
   loader: ({ params }) => {
@@ -23,6 +23,7 @@ export const Route = createFileRoute('/articles/$slug')({
 
 function ArticlePage() {
   const article = Route.useLoaderData()
+  const wordCount = countArticleWords(article.body)
 
   return (
     <article className="article-page">
@@ -53,6 +54,9 @@ function ArticlePage() {
         />
       )}
       <MarkdownContent source={article.body} />
+      <footer className="article-footer">
+        <span>總字數：{wordCount.toLocaleString('zh-TW')} 字</span>
+      </footer>
     </article>
   )
 }

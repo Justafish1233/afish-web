@@ -1,11 +1,9 @@
 import { useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
-import { ArticleCard } from '../components/content/ArticleCard'
 import { MusicPlayer } from '../components/content/MusicPlayer'
-import { ProjectCard } from '../components/content/ProjectCard'
 import { DecodeText } from '../components/ui/DecodeText'
-import { LoaderMorphing } from '../components/ui/LoaderMorphing'
+import { BusyFish } from '../components/ui/BusyFish'
 import { TiltCard } from '../components/ui/TiltCard'
 import { articles, assetUrl, experience, projects, site } from '../lib/content'
 
@@ -42,55 +40,92 @@ function HomePage() {
     item.includes('報名中'),
   )
 
+  const primaryTagline = site.taglineLines[0] ?? ''
+  const periodIdx = primaryTagline.indexOf('。')
+  const freeFishLine =
+    periodIdx >= 0 ? primaryTagline.slice(0, periodIdx + 1) : primaryTagline
+  const aliasLine =
+    periodIdx >= 0 ? primaryTagline.slice(periodIdx + 1).trim() : ''
+  const mottoLine = site.taglineLines[1] ?? ''
+  const schoolLine = site.taglineLines[2] ?? ''
+  const extraLines = site.taglineLines.slice(3)
+
   return (
     <div className="home-page">
       <section className="home-hero" aria-labelledby="hero-title">
-        <p className="hero-kicker">自我介紹一下，我是</p>
-        <div className="hero-title-row">
-          <h1 id="hero-title" className="hero-name">
-            <DecodeText text={site.name} />
-          </h1>
+        <div className="hero-header-row">
+          <div className="hero-title-group">
+            <p className="hero-kicker">自我介紹一下，我是</p>
+            <h1 id="hero-title" className="hero-name">
+              <DecodeText text={site.name} />
+            </h1>
+          </div>
+
           {site.avatar && (
-            <img
-              className="hero-avatar"
-              src={assetUrl(site.avatar)}
-              alt={site.avatarAlt ?? `${site.name} 的個人頭像`}
-            />
+            <div className="hero-avatar-bubble-wrap">
+              <span className="hero-avatar-ring" aria-hidden="true" />
+              <span
+                className="hero-bubble hero-bubble-tr"
+                aria-hidden="true"
+              />
+              <span
+                className="hero-bubble hero-bubble-tr-sm"
+                aria-hidden="true"
+              />
+              <span
+                className="hero-bubble hero-bubble-bl"
+                aria-hidden="true"
+              />
+              <img
+                className="hero-avatar"
+                src={assetUrl(site.avatar)}
+                alt={site.avatarAlt ?? `${site.name} 的個人頭像`}
+              />
+            </div>
           )}
         </div>
-        <p className="lead">
-          {site.taglineLines.map((line, index) => (
-            <span key={line}>
-              {index > 0 && <br />}
+
+        <div className="hero-bio-block">
+          {freeFishLine && (
+            <div className="fx-mesh hero-mesh-subtitle">{freeFishLine}</div>
+          )}
+          {aliasLine && <p className="hero-alias-line">{aliasLine}</p>}
+
+          {(schoolLine || site.location) && (
+            <div className="hero-school-block">
+              {schoolLine && <p className="hero-school-line">{schoolLine}</p>}
+              {site.location && (
+                <p className="location">
+                  <svg
+                    className="location-icon"
+                    viewBox="0 0 24 24"
+                    width="15"
+                    height="15"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      clipRule="evenodd"
+                      d="M12 2C7.58 2 4 5.58 4 10c0 5.25 7.12 11.44 7.42 11.7a.88.88 0 0 0 1.16 0C12.88 21.44 20 15.25 20 10c0-4.42-3.58-8-8-8Zm0 11.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4Z"
+                    />
+                  </svg>
+                  <span>{site.location}</span>
+                </p>
+              )}
+            </div>
+          )}
+
+          {mottoLine && <p className="hero-motto">{mottoLine}</p>}
+          {extraLines.map((line) => (
+            <p key={line} className="hero-extra-line">
               {line}
-            </span>
+            </p>
           ))}
           {site.description && site.description !== site.tagline && (
-            <>
-              <br />
-              {site.description}
-            </>
+            <p className="hero-extra-line">{site.description}</p>
           )}
-        </p>
-        {site.location && (
-          <p className="location">
-            <svg
-              className="location-icon"
-              viewBox="0 0 24 24"
-              width="15"
-              height="15"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                fillRule="evenodd"
-                clipRule="evenodd"
-                d="M12 2C7.58 2 4 5.58 4 10c0 5.25 7.12 11.44 7.42 11.7a.88.88 0 0 0 1.16 0C12.88 21.44 20 15.25 20 10c0-4.42-3.58-8-8-8Zm0 11.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4Z"
-              />
-            </svg>
-            <span>{site.location}</span>
-          </p>
-        )}
+        </div>
       </section>
 
       {site.introduction[0] && (
@@ -118,71 +153,88 @@ function HomePage() {
         </TiltCard>
       </section>
 
-      <MusicPlayer tracks={site.music} intro={site.musicIntro} />
+      <div className="home-lower-grid">
+        <div className="home-lower-left">
+          <MusicPlayer tracks={site.music} intro={site.musicIntro} />
 
-      {ongoingCompetitions.length > 0 && (
-        <section className="home-section" aria-labelledby="busy-title">
-          <h2 id="busy-title" className="busy-heading">
-            <span>最近在忙...</span>
-            <span
-              className="busy-loader-track"
-              data-rolled={rolled ? 'true' : 'false'}
+          {ongoingCompetitions.length > 0 && (
+            <section
+              className="home-section home-competitions-section"
+              aria-labelledby="busy-title"
             >
-              <motion.button
-                type="button"
-                layout
-                className="busy-loader-trigger"
-                aria-label={rolled ? '讓圓點滾回原位' : '讓圓點滾到右邊'}
-                aria-pressed={rolled}
-                transition={{ type: 'spring', stiffness: 160, damping: 20 }}
-                onClick={() => setRolled((prev) => !prev)}
-              >
-                <motion.span
-                  className="busy-loader-spin"
-                  animate={{ rotate: rolled ? 720 : 0 }}
-                  transition={{ duration: 0.85, ease: 'easeInOut' }}
+              <h2 id="busy-title" className="busy-heading">
+                <span>競賽</span>
+                <span
+                  className="busy-loader-track"
+                  data-rolled={rolled ? 'true' : 'false'}
                 >
-                  <LoaderMorphing
-                    size={14}
-                    color="var(--accent)"
-                    aria-hidden="true"
-                  />
-                </motion.span>
-              </motion.button>
-            </span>
-          </h2>
-          <h2 className="home-subtitle">競賽</h2>
-          <ul className="competition-list">
-            {ongoingCompetitions.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </section>
-      )}
+                  <motion.button
+                    type="button"
+                    layout
+                    className="busy-loader-trigger"
+                    aria-label={rolled ? '讓小魚游回左邊' : '讓小魚游到右邊'}
+                    aria-pressed={rolled}
+                    transition={{ type: 'spring', stiffness: 150, damping: 18 }}
+                    onClick={() => setRolled((prev) => !prev)}
+                  >
+                    <BusyFish facing={rolled ? 'left' : 'right'} size={34} />
+                  </motion.button>
+                </span>
+              </h2>
+              <ul className="competition-list">
+                {ongoingCompetitions.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
 
-      {latest && (
-        <section className="home-section" aria-labelledby="latest-title">
-          <h2 id="latest-title">最新文章</h2>
-          <div className="article-list">
-            <ArticleCard article={latest} />
-          </div>
-          <p className="section-more">
-            <Link to="/articles">閱讀所有文章</Link>
-          </p>
-        </section>
-      )}
-
-      {featured && (
-        <section className="home-section" aria-labelledby="featured-title">
-          <h2 id="featured-title">爆肝製作中</h2>
-          <div className="project-list">
-            <ProjectCard project={featured} />
-          </div>
-          <p className="section-more">
-            <Link to="/projects">查看所有專案</Link>
-          </p>
-        </section>
-      )}
+        {(latest || featured) && (
+          <section
+            className="home-section home-lower-right home-feed-section"
+            aria-labelledby="feed-title"
+          >
+            <h2 id="feed-title" className="home-feed-heading">
+              最新文章、最新專案
+            </h2>
+            <div className="home-feed-list">
+              {latest && (
+                <article className="home-feed-item">
+                  <span className="home-feed-label">最新文章</span>
+                  <Link
+                    className="home-feed-title"
+                    to="/articles/$slug"
+                    params={{ slug: latest.slug }}
+                  >
+                    {latest.title}
+                  </Link>
+                  <time className="home-feed-date" dateTime={latest.date}>
+                    {latest.date}
+                  </time>
+                </article>
+              )}
+              {featured && (
+                <article className="home-feed-item">
+                  <span className="home-feed-label">最新專案</span>
+                  <Link className="home-feed-title" to="/projects">
+                    {featured.title}
+                  </Link>
+                  {featured.date && (
+                    <time className="home-feed-date" dateTime={featured.date}>
+                      {featured.date}
+                    </time>
+                  )}
+                </article>
+              )}
+            </div>
+            <div className="home-feed-actions">
+              <Link to="/articles">閱讀所有文章</Link>
+              <Link to="/projects">查看所有專案</Link>
+            </div>
+          </section>
+        )}
+      </div>
     </div>
   )
 }

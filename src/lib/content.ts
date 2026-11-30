@@ -4,7 +4,7 @@ import {
   articleFrontmatterSchema,
   experienceSchema,
   friendsSchema,
-  interestsSchema,
+  interestItemSchema,
   projectsSchema,
   siteSchema,
   type Article,
@@ -17,6 +17,12 @@ import {
 } from './content-schema'
 
 const yamlFiles = import.meta.glob<string>('../content/*.yaml', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
+
+const interestYamlFiles = import.meta.glob<string>('../content/interests/*.yaml', {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -110,10 +116,39 @@ export const experience: ExperienceData = {
   ),
 }
 
-export const interests: Interest[] = loadYaml(
-  'interests.yaml',
-  interestsSchema,
-).sort((a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id))
+function sortByOrderAndId<T extends { id: string; order?: number }>(
+  items: T[],
+): T[] {
+  return [...items].sort(
+    (a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id),
+  )
+}
+
+export const interests: Interest[] = Object.entries(interestYamlFiles)
+  .map(([filePath, source]) => {
+    const filename = filePath.split('/').pop() ?? filePath
+    const sourcePath = `src/content/interests/${filename}`
+    try {
+      const parsed = interestItemSchema.parse(parseYaml(source))
+      return {
+        ...parsed,
+        bookshelf: sortByOrderAndId(parsed.bookshelf),
+        gameLibrary: sortByOrderAndId(parsed.gameLibrary),
+        vtubers: sortByOrderAndId(parsed.vtubers),
+      }
+    } catch (error) {
+      throw new Error(`${sourcePath} 驗證失敗：${formatZodError(error)}`)
+    }
+  })
+  .sort((a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id))
+
+const interestIds = new Set<string>()
+for (const item of interests) {
+  if (interestIds.has(item.id)) {
+    throw new Error(`src/content/interests 發現重複的 id：「${item.id}」`)
+  }
+  interestIds.add(item.id)
+}
 
 export const friends: Friend[] = loadYaml('friends.yaml', friendsSchema).sort(
   (a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id),
@@ -161,6 +196,109 @@ export function getInterest(id: string): Interest | undefined {
   return interests.find((item) => item.id === id)
 }
 
+export function getBook(bookId: string) {
+  const reading = getInterest('reading')
+  return reading?.bookshelf.find((book) => book.id === bookId)
+}
+
 export function assetUrl(path: string): string {
   return `${import.meta.env.BASE_URL}${path.replace(/^\.\//, '').replace(/^\//, '')}`
 }
+
+export function countArticleWords(markdown: string): number {
+  const plain = markdown
+    .replace(/!\[[^\]]*]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)]\([^)]*\)/g, '$1')
+    .replace(/```[\s\S]*?```/g, (block) => block.replace(/```[^\n]*\n?/g, ' '))
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^>\s?/gm, '')
+    .replace(/[*_~`]/g, '')
+
+  const cjkCount = (
+    plain.match(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/g) ??
+    []
+  ).length
+  const nonCjkText = plain.replace(
+    /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/g,
+    ' ',
+  )
+  const latinWords = (nonCjkText.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) ?? []).length
+  return cjkCount + latinWords
+}
+
+function sumWords(values: Array<string | undefined>): number {
+  let total = 0
+  for (const val of values) {
+    if (val) total += countArticleWords(val)
+  }
+  return total
+}
+
+export const totalSiteWords: number = (() => {
+  const chunks: Array<string | undefined> = [
+    site.name,
+    ...site.aliases,
+    ...site.taglineLines,
+    site.description,
+    site.location,
+    ...site.introduction,
+    site.musicIntro,
+    ...site.competitions,
+    ...site.music.flatMap((track) => [track.title, track.artist, track.note]),
+    ...projects.flatMap((project) => [
+      project.title,
+      project.description,
+      ...project.tags,
+    ]),
+    ...[
+      ...experience.work,
+      ...experience.education,
+      ...experience.clubs,
+      ...experience.competitions,
+    ].flatMap((entry) => [
+      entry.title,
+      entry.organization,
+      entry.description,
+      ...entry.details.map((d) => (typeof d === 'string' ? d : d.text)),
+    ]),
+    ...experience.skills.flatMap((skill) => [skill.category, ...skill.items]),
+    ...interests.flatMap((item) => [
+      item.title,
+      item.description,
+      ...item.paragraphs,
+      ...item.details,
+      ...item.bookshelf.flatMap((book) => [
+        book.title,
+        book.author,
+        book.category,
+        book.status,
+        book.note,
+        ...book.quotes.flatMap((q) =>
+          typeof q === 'string' ? [q] : [q.text, q.note],
+        ),
+        ...(Array.isArray(book.review) ? book.review : [book.review]),
+      ]),
+      ...item.gameLibrary.flatMap((game) => [
+        game.title,
+        game.platform,
+        game.genre,
+        game.status,
+        game.note,
+      ]),
+      ...item.vtubers.flatMap((vtuber) => [
+        vtuber.name,
+        vtuber.affiliation,
+        ...vtuber.tags,
+        vtuber.note,
+      ]),
+    ]),
+    ...friends.flatMap((friend) => [friend.name, friend.description]),
+    ...articles.flatMap((article) => [
+      article.title,
+      article.description,
+      ...article.tags,
+      article.body,
+    ]),
+  ]
+  return sumWords(chunks)
+})()

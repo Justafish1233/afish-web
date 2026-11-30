@@ -2,6 +2,8 @@ import { useRef } from 'react'
 import { Outlet } from '@tanstack/react-router'
 import { assetUrl, site } from '../../lib/content'
 import { MusicPlayerProvider, SpotifyEmbedStage } from '../../lib/music-context'
+import { CursorFish } from '../ui/CursorFish'
+import { SiteStarfield } from '../ui/SiteStarfield'
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
 
@@ -13,17 +15,18 @@ export function SiteLayout() {
       <a className="skip-link" href="#main-content">
         跳至主要內容
       </a>
-      {site.backgroundImage && (
-        <div className="site-bg" aria-hidden="true">
+      <div className="site-bg" aria-hidden="true">
+        {site.backgroundImage && (
           <img
             className="site-bg-image"
             src={assetUrl(site.backgroundImage)}
             alt=""
             decoding="async"
           />
-          <div className="site-bg-scrim" />
-        </div>
-      )}
+        )}
+        <div className="site-bg-scrim" />
+        <SiteStarfield />
+      </div>
       <div className="site-shell">
         <SiteHeader />
         <div className="content-column" ref={contentColRef}>
@@ -34,6 +37,7 @@ export function SiteLayout() {
           <SiteFooter />
         </div>
       </div>
+      <CursorFish />
     </MusicPlayerProvider>
   )
 }
