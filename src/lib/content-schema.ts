@@ -111,6 +111,8 @@ export const projectsSchema = z
       order: orderField,
       tags: z.array(text).default([]),
       links: z.array(linkSchema).default([]),
+      image: z.string().trim().min(1).optional(),
+      imageAlt: z.string().trim().min(1).optional(),
       featured: z.boolean().default(false),
     }),
   )

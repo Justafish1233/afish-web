@@ -112,7 +112,11 @@ function InterestDetailPage() {
         )}
       </div>
 
-      <PageHeading title={interest.title} description={interest.description} />
+      <PageHeading
+        enTitle={interest.id}
+        title={interest.title}
+        description={interest.description}
+      />
 
       {interest.paragraphs.length > 0 && (
         <section className="prose-block interest-detail-prose">

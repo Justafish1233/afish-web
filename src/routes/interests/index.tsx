@@ -50,6 +50,7 @@ function InterestsPage() {
   return (
     <div className="content-page">
       <PageHeading
+        enTitle="interest"
         title="個人興趣"
         description="生活怎麼能只有讀書呢~這裡才是真正能認識我的地方"
       />
