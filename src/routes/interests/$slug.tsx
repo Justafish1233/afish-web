@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { ArrowLeft, ArrowUpRight, BookOpen, Gamepad2, Sparkles } from 'lucide-react'
+import { LayoutGroup, motion, MotionConfig } from 'motion/react'
 import {
   BookshelfSection,
   GameLibrarySection,
@@ -7,6 +9,7 @@ import {
 } from '../../components/content/InterestZones'
 import { PageHeading } from '../../components/content/PageHeading'
 import { getInterest, interests, site } from '../../lib/content'
+import { cn } from '../../lib/utils'
 
 export const Route = createFileRoute('/interests/$slug')({
   loader: ({ params }) => {
@@ -37,8 +40,17 @@ function getZoneTabIcon(id: string) {
   }
 }
 
+const TAB_SLIDE_SPRING = {
+  type: 'spring' as const,
+  stiffness: 360,
+  damping: 22,
+  mass: 0.75,
+}
+
 function InterestDetailPage() {
   const interest = Route.useLoaderData()
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const visualId = hoveredId ?? interest.id
   const isReading = interest.id === 'reading' || interest.bookshelf.length > 0
   const isGames = interest.id === 'games' || interest.gameLibrary.length > 0
   const isVtuber = interest.id === 'vtuber' || interest.vtubers.length > 0
@@ -55,23 +67,48 @@ function InterestDetailPage() {
           <ArrowLeft size={16} aria-hidden="true" /> 回到個人興趣
         </Link>
         {interests.length > 1 && (
-          <nav className="interest-zone-tabs" aria-label="切換興趣專區">
-            {interests.map((item) => (
-              <Link
-                key={item.id}
-                to="/interests/$slug"
-                params={{ slug: item.id }}
-                className={
-                  item.id === interest.id
-                    ? 'interest-zone-tab is-active'
-                    : 'interest-zone-tab'
-                }
+          <MotionConfig reducedMotion="user">
+            <LayoutGroup id="interest-zone-tabs">
+              <nav
+                className="interest-zone-tabs"
+                aria-label="切換興趣專區"
+                onMouseLeave={() => setHoveredId(null)}
               >
-                {getZoneTabIcon(item.id)}
-                <span>{item.title}</span>
-              </Link>
-            ))}
-          </nav>
+                {interests.map((item) => {
+                  const selected = item.id === interest.id
+                  const highlighted = item.id === visualId
+                  return (
+                    <Link
+                      key={item.id}
+                      to="/interests/$slug"
+                      params={{ slug: item.id }}
+                      className={cn(
+                        'interest-zone-tab',
+                        selected && 'is-active',
+                        highlighted && 'is-highlighted',
+                      )}
+                      onMouseEnter={() => setHoveredId(item.id)}
+                      onFocus={() => setHoveredId(item.id)}
+                      onBlur={() => setHoveredId(null)}
+                    >
+                      {highlighted && (
+                        <motion.span
+                          layoutId="interest-zone-tabs-pill"
+                          className="segmented-active-pill"
+                          transition={TAB_SLIDE_SPRING}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="segmented-btn-content">
+                        {getZoneTabIcon(item.id)}
+                        <span>{item.title}</span>
+                      </span>
+                    </Link>
+                  )
+                })}
+              </nav>
+            </LayoutGroup>
+          </MotionConfig>
         )}
       </div>
 

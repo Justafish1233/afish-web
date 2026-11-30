@@ -12,7 +12,10 @@ import {
 } from 'lucide-react'
 import { assetUrl } from '../../lib/content'
 import type { BookItem, GameItem, VtuberItem } from '../../lib/content-schema'
-import { Button } from '../ui/button'
+import {
+  SegmentedFilter,
+  type SegmentedFilterItem,
+} from '../ui/SegmentedFilter'
 
 function resolveAssetOrUrl(src: string): string {
   return /^(https?:|data:|blob:)/i.test(src) ? src : assetUrl(src)
@@ -23,12 +26,14 @@ function StatusFilterBar({
   selected,
   totalCount,
   label,
+  layoutId,
   onSelect,
 }: {
   values: string[]
   selected: string | null
   totalCount: number
   label: string
+  layoutId: string
   onSelect: (next: string | null) => void
 }) {
   const counts = new Map<string, number>()
@@ -38,38 +43,23 @@ function StatusFilterBar({
   const uniqueValues = Array.from(counts.keys())
   if (uniqueValues.length === 0) return null
 
+  const items: SegmentedFilterItem[] = [
+    { value: null, label: '全部', count: totalCount },
+    ...uniqueValues.map((item) => ({
+      value: item,
+      label: item,
+      count: counts.get(item) ?? 0,
+    })),
+  ]
+
   return (
-    <div className="tag-filter" role="group" aria-label={label}>
-      <Button
-        type="button"
-        aria-pressed={selected === null}
-        className={selected === null ? 'is-active' : undefined}
-        onClick={() => onSelect(null)}
-      >
-        <span>全部</span>
-        <span className="tag-count" aria-hidden="true">
-          {totalCount}
-        </span>
-      </Button>
-      {uniqueValues.map((item) => {
-        const active = selected === item
-        const count = counts.get(item) ?? 0
-        return (
-          <Button
-            key={item}
-            type="button"
-            aria-pressed={active}
-            className={active ? 'is-active' : undefined}
-            onClick={() => onSelect(active ? null : item)}
-          >
-            <span>{item}</span>
-            <span className="tag-count" aria-hidden="true">
-              {count}
-            </span>
-          </Button>
-        )
-      })}
-    </div>
+    <SegmentedFilter
+      items={items}
+      value={selected}
+      onChange={onSelect}
+      layoutId={layoutId}
+      ariaLabel={label}
+    />
   )
 }
 
@@ -153,6 +143,7 @@ export function BookshelfSection({ books }: { books: BookItem[] }) {
             selected={selectedStatus}
             totalCount={books.length}
             label="依閱讀狀態篩選書櫃"
+            layoutId="bookshelf-status-filter"
             onSelect={setSelectedStatus}
           />
           <div className="bookshelf-grid">
@@ -245,6 +236,7 @@ export function GameLibrarySection({ games }: { games: GameItem[] }) {
             selected={selectedStatus}
             totalCount={games.length}
             label="依遊玩狀態篩選遊戲庫"
+            layoutId="gamelibrary-status-filter"
             onSelect={setSelectedStatus}
           />
           <div className="game-library-grid">

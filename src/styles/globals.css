@@ -1500,20 +1500,66 @@ h3 {
   margin: 0 0 2rem;
 }
 
-.tag-filter {
-  display: flex;
+.segmented-filter {
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 1.35rem;
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
   margin-bottom: 1.5rem;
 }
 
-.tag-filter .button.is-active {
-  border-color: var(--accent);
+.segmented-btn {
+  position: relative;
+  min-height: 32px;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.segmented-btn:hover {
+  border-color: transparent;
+  color: var(--text);
+}
+
+.segmented-btn.is-active,
+.segmented-btn.is-highlighted {
+  border-color: transparent;
   color: var(--accent);
 }
 
-.tag-filter .tag-count {
-  margin-left: 0.42rem;
+.segmented-active-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(149, 209, 255, 0.55);
+  background: rgba(149, 209, 255, 0.18);
+  box-shadow: 0 0 12px rgba(149, 209, 255, 0.2);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.segmented-btn-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.segmented-btn .tag-count {
   padding: 0.02rem 0.42rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
@@ -1521,10 +1567,12 @@ h3 {
   font-size: 0.78em;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-.tag-filter .button.is-active .tag-count {
-  background: rgba(149, 209, 255, 0.18);
+.segmented-btn.is-active .tag-count,
+.segmented-btn.is-highlighted .tag-count {
+  background: rgba(149, 209, 255, 0.22);
   color: var(--accent);
 }
 
@@ -2004,30 +2052,35 @@ h3 {
 .interest-zone-tabs {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
-.interest-zone-tab {
-  display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.8rem;
+  gap: 0.28rem;
+  padding: 0.28rem;
   border: 1px solid var(--surface-border);
   border-radius: 999px;
   background: var(--surface);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
+}
+
+.interest-zone-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
   color: var(--muted);
   font-size: 0.85rem;
   text-decoration: none;
-  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  transition: color 0.2s ease;
 }
 
-.interest-zone-tab:hover,
-.interest-zone-tab.is-active {
+.interest-zone-tab:hover {
+  color: var(--text);
+}
+
+.interest-zone-tab.is-active,
+.interest-zone-tab.is-highlighted {
   color: var(--accent);
-  border-color: var(--accent);
-  background: rgba(149, 209, 255, 0.14);
 }
 
 .interest-detail-prose {

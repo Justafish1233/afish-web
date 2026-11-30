@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { ArticleCard } from '../../components/content/ArticleCard'
 import { PageHeading } from '../../components/content/PageHeading'
-import { Button } from '../../components/ui/button'
+import {
+  SegmentedFilter,
+  type SegmentedFilterItem,
+} from '../../components/ui/SegmentedFilter'
 import { articles, site } from '../../lib/content'
 
 export const Route = createFileRoute('/articles/')({
@@ -29,6 +32,27 @@ function ArticlesPage() {
     a.localeCompare(b, 'zh-Hant'),
   )
 
+  const filterItems: SegmentedFilterItem[] =
+    allTags.length > 0
+      ? [
+          {
+            value: null,
+            label: '全部',
+            count: articles.length,
+            ariaLabel: `全部文章（${articles.length} 篇）`,
+          },
+          ...allTags.map((tag) => {
+            const count = tagCounts.get(tag) ?? 0
+            return {
+              value: tag,
+              label: tag,
+              count,
+              ariaLabel: `${tag}（${count} 篇）`,
+            }
+          }),
+        ]
+      : []
+
   const visibleArticles = selectedTag
     ? articles.filter((article) => article.tags.includes(selectedTag))
     : articles
@@ -39,40 +63,14 @@ function ArticlesPage() {
         title="文章"
         description="各種小小的感觸，可能包含書評、異想天開、追V心得等。"
       />
-      {allTags.length > 0 && (
-        <div className="tag-filter" role="group" aria-label="依標籤篩選文章">
-          <Button
-            type="button"
-            aria-pressed={selectedTag === null}
-            aria-label={`全部文章（${articles.length} 篇）`}
-            className={selectedTag === null ? 'is-active' : undefined}
-            onClick={() => setSelectedTag(null)}
-          >
-            <span>全部</span>
-            <span className="tag-count" aria-hidden="true">
-              {articles.length}
-            </span>
-          </Button>
-          {allTags.map((tag) => {
-            const active = selectedTag === tag
-            const count = tagCounts.get(tag) ?? 0
-            return (
-              <Button
-                key={tag}
-                type="button"
-                aria-pressed={active}
-                aria-label={`${tag}（${count} 篇）`}
-                className={active ? 'is-active' : undefined}
-                onClick={() => setSelectedTag(active ? null : tag)}
-              >
-                <span>{tag}</span>
-                <span className="tag-count" aria-hidden="true">
-                  {count}
-                </span>
-              </Button>
-            )
-          })}
-        </div>
+      {filterItems.length > 0 && (
+        <SegmentedFilter
+          items={filterItems}
+          value={selectedTag}
+          onChange={setSelectedTag}
+          layoutId="articles-tag-filter"
+          ariaLabel="依標籤篩選文章"
+        />
       )}
       {visibleArticles.length > 0 ? (
         <div className="article-list">
