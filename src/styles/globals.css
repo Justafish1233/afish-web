@@ -1746,12 +1746,17 @@ h3 {
   backdrop-filter: blur(18px);
   color: var(--text);
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    background-color 0.3s ease;
 }
 
-.project-nav-card:hover {
-  border-color: rgba(149, 209, 255, 0.45);
-  transform: translateY(-1px);
+.project-nav-card:is(:hover, :focus-visible) {
+  border-color: rgba(149, 209, 255, 0.58);
+  transform: translateY(-3px) scale(1.025);
+  box-shadow: 0 10px 20px -10px rgba(149, 209, 255, 0.35);
 }
 
 .project-nav-card.is-active {
@@ -1789,6 +1794,16 @@ h3 {
   backdrop-filter: blur(18px);
   display: grid;
   gap: 1.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-nav-card {
+    transition-duration: 0.01ms !important;
+  }
+
+  .project-nav-card:is(:hover, :focus-visible) {
+    transform: none;
+  }
 }
 
 .project-cover-frame {
@@ -2311,6 +2326,29 @@ h3 {
   background: var(--surface);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+}
+
+.about-page .prose-block:hover,
+.about-page .content-section:hover {
+  border-color: rgba(149, 209, 255, 0.52);
+  transform: translateY(-3px) scale(1.015);
+  box-shadow: 0 12px 24px -10px rgba(149, 209, 255, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-page .prose-block,
+  .about-page .content-section {
+    transition-duration: 0.01ms !important;
+  }
+
+  .about-page .prose-block:hover,
+  .about-page .content-section:hover {
+    transform: none;
+  }
 }
 
 .about-page .prose-block p:last-child {
