@@ -225,8 +225,24 @@ const bookQuoteSchema = z.union([
 const bookshelfItemSchema = z.object({
   id: labelOrNumberText,
   title: labelOrNumberText,
-  author: z.string().trim().min(1).optional(),
-  category: z.string().trim().min(1).optional(),
+  author: z
+    .string()
+    .trim()
+    .min(1)
+    .nullable()
+    .optional()
+    .transform((val) => val ?? undefined),
+  category: z
+    .union([
+      z.string().trim().min(1),
+      z.array(z.string().trim().min(1)).min(1),
+    ])
+    .nullable()
+    .optional()
+    .transform((val) => {
+      if (!val) return undefined
+      return Array.isArray(val) ? val.join(' / ') : val
+    }),
   status: z.string().trim().min(1).optional(),
   rating: ratingField,
   cover: z.string().trim().min(1).optional(),
