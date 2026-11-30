@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { ArrowUpRight } from 'lucide-react'
 import { PageHeading } from '../components/content/PageHeading'
 import { StarRating } from '../components/ui/StarRating'
 import { assetUrl, projects, site } from '../lib/content'
@@ -109,15 +108,14 @@ function ProjectsPage() {
                       key={`${selected.slug}-${link.href}`}
                       className={
                         index === 0
-                          ? 'project-action-btn is-primary'
-                          : 'project-action-btn'
+                          ? 'btn fx-99 fx-71 project-action-btn is-primary'
+                          : 'btn fx-99 fx-71 project-action-btn'
                       }
                       href={link.href}
                       target="_blank"
                       rel="noreferrer"
                     >
-                      <span>{link.label}</span>
-                      <ArrowUpRight size={14} aria-hidden="true" />
+                      <span className="btn-label">{link.label}</span>
                     </a>
                   ))}
                 </div>
