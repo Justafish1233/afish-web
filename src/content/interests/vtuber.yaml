@@ -1,0 +1,24 @@
+id: vtuber
+order: 3
+title: Vtuber
+description: 喜歡的 Vtuber、直播與追 V 日常心得。
+paragraphs: []
+details: []
+links: []
+vtubers: []
+
+# 追 V 專區新增範例：
+# vtubers:
+#   - id: example-vtuber
+#     order: 1
+#     name: Vtuber 名稱
+#     affiliation: 所屬箱 / 個人勢
+#     oshi: true
+#     avatar: images/interests/vtuber/example.jpg # 選填
+#     tags:
+#       - 歌回
+#       - 雜談
+#     note: 推坑理由與印象最深的直播時刻
+#     links:
+#       - label: YouTube
+#         href: https://...

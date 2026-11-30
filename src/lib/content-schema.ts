@@ -262,30 +262,30 @@ const vtuberItemSchema = z.object({
   order: orderField,
 })
 
+export const interestItemSchema = z.object({
+  id: text,
+  title: text,
+  description: text,
+  paragraphs: z.array(text).default([]),
+  details: z.array(text).default([]),
+  links: z.array(linkSchema).default([]),
+  bookshelf: z
+    .array(bookshelfItemSchema)
+    .default([])
+    .superRefine((items, ctx) => ensureUniqueIds(items, ctx, '書櫃')),
+  gameLibrary: z
+    .array(gameLibraryItemSchema)
+    .default([])
+    .superRefine((items, ctx) => ensureUniqueIds(items, ctx, '遊戲庫')),
+  vtubers: z
+    .array(vtuberItemSchema)
+    .default([])
+    .superRefine((items, ctx) => ensureUniqueIds(items, ctx, 'Vtuber')),
+  order: orderField,
+})
+
 export const interestsSchema = z
-  .array(
-    z.object({
-      id: text,
-      title: text,
-      description: text,
-      paragraphs: z.array(text).default([]),
-      details: z.array(text).default([]),
-      links: z.array(linkSchema).default([]),
-      bookshelf: z
-        .array(bookshelfItemSchema)
-        .default([])
-        .superRefine((items, ctx) => ensureUniqueIds(items, ctx, '書櫃')),
-      gameLibrary: z
-        .array(gameLibraryItemSchema)
-        .default([])
-        .superRefine((items, ctx) => ensureUniqueIds(items, ctx, '遊戲庫')),
-      vtubers: z
-        .array(vtuberItemSchema)
-        .default([])
-        .superRefine((items, ctx) => ensureUniqueIds(items, ctx, 'Vtuber')),
-      order: orderField,
-    }),
-  )
+  .array(interestItemSchema)
   .superRefine((items, ctx) => {
     const ids = new Set<string>()
     items.forEach((item, index) => {

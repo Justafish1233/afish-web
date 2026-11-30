@@ -55,10 +55,10 @@ JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁（`
 │  │  └─ content/                # ArticleCard、ExperienceSection、InterestZones、MarkdownContent、MusicPlayer、PageHeading、ProjectCard
 │  ├─ content/
 │  │  ├─ articles/               # 文章正文：Markdown（.md）
+│  │  ├─ interests/              # 興趣專區個別 YAML（reading.yaml、games.yaml、vtuber.yaml）
 │  │  ├─ site.yaml               # 名稱、頭像、別名、標語、簡介、音樂播放清單與側欄社群連結
 │  │  ├─ experience.yaml         # 學歷、比賽、社團、工作與技能
 │  │  ├─ projects.yaml           # 專案列表與中繼資料
-│  │  ├─ interests.yaml          # 興趣分類與內容
 │  │  └─ friends.yaml            # 友站列表資料
 │  ├─ lib/
 │  │  ├─ content.ts              # 載入、解析、驗證與排序所有 YAML/Markdown 內容
@@ -85,7 +85,7 @@ JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁（`
   - `site.yaml`：網站名稱、頭像（`avatar`、`avatarAlt`）、背景圖（`backgroundImage`）、別名（`aliases`）、標語（`tagline` 支援字串或字串陣列）、簡介（`introduction`）、所在地、`contact`、`musicIntro`、`music`（曲目清單，目前以 Spotify 連結搭配播放介面呈現）、`socials`（側邊欄社群圖示，支援 `href` 外部連結或 `copyValue` 點擊複製），以及 `competitions`（首頁「最近在忙...」會彙整此欄與 `experience.yaml` 中含「報名中」的競賽項目）。
   - `projects.yaml`：專案清單（`slug`、`title`、`description`、`date`、`order`、`tags`、`links`、`featured`）。專案卡片目前不顯示標籤（不渲染 `tags`）；首頁「爆肝製作中」會優先顯示 `featured: true` 的專案。
   - `experience.yaml`：工作（`work`）、學歷（`education`）、社團（`clubs`）、比賽（`competitions`）與技能（`skills`），皆於 `/about` 頁呈現。每個經歷項目支援 `id`、`period`、`title`、`organization`、`description`、`details`（字串或 `{ period, text }`）與 `order`。
-  - `interests.yaml`：個人興趣清單（`id`、`title`、`description`、`paragraphs`、`details`、`links`、`bookshelf`、`gameLibrary`、`vtubers`、`order`），產生 `/interests` 總覽與 `/interests/$slug` 專區（包含閱讀「書櫃」、遊戲「遊戲庫」與「Vtuber 專區」）。
+  - `interests/*.yaml`：各個人興趣專區獨立 YAML（`reading.yaml`、`games.yaml`、`vtuber.yaml`；各自包含 `id`、`title`、`description`、`paragraphs`、`details`、`links`、`bookshelf`、`gameLibrary`、`vtubers`、`order`），產生 `/interests` 總覽與 `/interests/$slug` 專區（包含閱讀「書櫃」、遊戲「遊戲庫」與「Vtuber 專區」）。
   - `friends.yaml`：友站清單（`id`、`name`、`description`、`avatar`、`links`、`order`），顯示於 `/contact` 頁的格狀卡片。
 - 使用 Markdown（`.md`）存放文章正文，一篇文章一個檔案，放在 `src/content/articles/`。每篇文章開頭須有 YAML frontmatter，至少包含 `title`、`date`、`description`，可選填 `slug`、`tags`（文章列表 `/articles` 支援依標籤篩選，卡片與內文頁皆顯示標籤）、`order`、`image`、`imageAlt`（有 `image` 時必填）。
 - 圖片檔案放在 `public/images/`：共用個人圖片放入 `public/images/profile/`；若有文章圖片，依文章 slug 放入 `public/images/articles/<slug>/`。使用描述性、小寫、連字號分隔的檔名，優先使用 WebP、AVIF 或已最佳化的 JPEG/PNG。勿在 `public/` 留下空的 `.gitkeep` 等佔位檔，避免被打包複製至 `dist/`。

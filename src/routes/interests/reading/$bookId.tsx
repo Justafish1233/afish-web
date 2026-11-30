@@ -116,7 +116,7 @@ function BookDetailPage() {
             <span className="interest-zone-icon" aria-hidden="true">
               <BookOpen size={18} />
             </span>
-            <span>完整書評與心得</span>
+            <span>書評與心得</span>
           </h2>
         </div>
 
@@ -132,7 +132,7 @@ function BookDetailPage() {
             )}
           </div>
         ) : (
-          <p className="book-section-empty">完整書評整理中。</p>
+          <p className="book-section-empty">書評整理中。</p>
         )}
       </section>
 

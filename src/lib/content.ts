@@ -4,7 +4,7 @@ import {
   articleFrontmatterSchema,
   experienceSchema,
   friendsSchema,
-  interestsSchema,
+  interestItemSchema,
   projectsSchema,
   siteSchema,
   type Article,
@@ -17,6 +17,12 @@ import {
 } from './content-schema'
 
 const yamlFiles = import.meta.glob<string>('../content/*.yaml', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
+
+const interestYamlFiles = import.meta.glob<string>('../content/interests/*.yaml', {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -118,14 +124,31 @@ function sortByOrderAndId<T extends { id: string; order?: number }>(
   )
 }
 
-export const interests: Interest[] = loadYaml('interests.yaml', interestsSchema)
-  .map((item) => ({
-    ...item,
-    bookshelf: sortByOrderAndId(item.bookshelf),
-    gameLibrary: sortByOrderAndId(item.gameLibrary),
-    vtubers: sortByOrderAndId(item.vtubers),
-  }))
+export const interests: Interest[] = Object.entries(interestYamlFiles)
+  .map(([filePath, source]) => {
+    const filename = filePath.split('/').pop() ?? filePath
+    const sourcePath = `src/content/interests/${filename}`
+    try {
+      const parsed = interestItemSchema.parse(parseYaml(source))
+      return {
+        ...parsed,
+        bookshelf: sortByOrderAndId(parsed.bookshelf),
+        gameLibrary: sortByOrderAndId(parsed.gameLibrary),
+        vtubers: sortByOrderAndId(parsed.vtubers),
+      }
+    } catch (error) {
+      throw new Error(`${sourcePath} 驗證失敗：${formatZodError(error)}`)
+    }
+  })
   .sort((a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id))
+
+const interestIds = new Set<string>()
+for (const item of interests) {
+  if (interestIds.has(item.id)) {
+    throw new Error(`src/content/interests 發現重複的 id：「${item.id}」`)
+  }
+  interestIds.add(item.id)
+}
 
 export const friends: Friend[] = loadYaml('friends.yaml', friendsSchema).sort(
   (a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id),

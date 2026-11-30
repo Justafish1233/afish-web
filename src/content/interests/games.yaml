@@ -1,0 +1,23 @@
+id: games
+order: 2
+title: 遊戲
+description: 只要是劇情好的都感興趣，歡迎找我玩多人遊戲
+paragraphs: []
+details: []
+links: []
+gameLibrary: []
+
+# 遊戲庫新增範例：
+# gameLibrary:
+#   - id: example-game
+#     order: 1
+#     title: 遊戲名稱
+#     platform: PC / Steam
+#     genre: 劇情向
+#     status: 已通關 # 可填：遊玩中 / 已通關 / 常駐多人 / 待玩
+#     rating: 5 # 1~5
+#     cover: images/interests/games/example.jpg # 選填
+#     note: 遊玩心得或推坑亮點
+#     link:
+#       label: Steam 頁面
+#       href: https://...

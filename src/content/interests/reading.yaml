@@ -1,0 +1,37 @@
+id: reading
+order: 1
+title: 閱讀
+description: 最近在讀的書、書評與喜歡的文字紀錄。
+paragraphs: []
+details: []
+links: []
+bookshelf:
+  - id: "1984"
+    order: 1
+    title: "1984"
+    author: George Orwell
+    category: 反烏托邦三部曲
+    status: 已讀完
+    note: 你能想像這本書是1949年出版的嗎?Orwell在一個電腦還未普及的時代就預測到科技進步帶來的個人隱私問題。作為跟共產黨國家為鄰居的台灣人，我認為這本書對我來說意義重大，他提醒著我一個監控隱私、操縱人名思想的國家會有多可怕。
+
+# 書櫃新增範例：
+# bookshelf:
+#   - id: example-book
+#     order: 1
+#     title: 書名
+#     author: 作者
+#     category: 輕小說
+#     status: 已讀完 # 可填：在讀 / 已讀完 / 想讀 / 重刷中
+#     rating: 5 # 1~5
+#     cover: images/interests/reading/example.jpg # 選填
+#     note: 一句話短評（顯示於書櫃卡片）
+#     quotes:
+#       - "直接寫一句書中摘錄"
+#       - text: "也可以附上頁數或當時的想法"
+#         page: p.42
+#         note: 看到這句時很有感觸
+#     review: |
+#       這裡可以直接打 **Markdown 語法** 寫比較長的完整書評。
+#     link:
+#       label: 心得筆記
+#       href: https://...
