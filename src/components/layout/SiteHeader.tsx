@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import { Link } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
-import { AnimatePresence, motion, MotionConfig } from 'motion/react'
+import { MotionConfig } from 'motion/react'
 import { assetUrl, site } from '../../lib/content'
 import { useMusicPlayer } from '../../lib/music-context'
 import { SidebarPlayer, SidebarPlayerToggle } from './SidebarPlayer'
@@ -10,58 +10,11 @@ import { SidebarSocials } from './SidebarSocials'
 import { SidebarWave } from './SidebarWave'
 import { SiteNav } from './SiteNav'
 
-const AVATAR_QUOTES = [
-  '啵啵啵',
-  '好耶 摸摸頭(*´꒳`*)',
-  '宅魚辦事 包你滿意owob',
-  '宅魚萬事屋開張!',
-  'weeeeeeeeee(ﾉ>ω<)ﾉ',
-] as const
-
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
-  const [playerOpen, setPlayerOpen] = useState(false)
-  const [avatarQuote, setAvatarQuote] = useState<string | null>(null)
-  const [quoteTick, setQuoteTick] = useState(0)
+  const [playerOpen, setPlayerOpen] = useState(true)
   const surfaceRef = useRef<HTMLDivElement>(null)
-  const avatarRef = useRef<HTMLImageElement>(null)
-  const quoteTimerRef = useRef<number | null>(null)
   const { playing, positionSec, activeTrack, analyserNode } = useMusicPlayer()
-
-  useEffect(() => {
-    return () => {
-      if (quoteTimerRef.current !== null) {
-        window.clearTimeout(quoteTimerRef.current)
-      }
-    }
-  }, [])
-
-  function handleAvatarClick() {
-    const img = avatarRef.current
-    if (img) {
-      img.classList.remove('jelly')
-      void img.offsetWidth
-      img.classList.add('jelly')
-    }
-
-    const candidates =
-      avatarQuote && AVATAR_QUOTES.length > 1
-        ? AVATAR_QUOTES.filter((item) => item !== avatarQuote)
-        : AVATAR_QUOTES
-    const nextQuote =
-      candidates[Math.floor(Math.random() * candidates.length)] ??
-      AVATAR_QUOTES[0]
-
-    setAvatarQuote(nextQuote)
-    setQuoteTick((tick) => tick + 1)
-
-    if (quoteTimerRef.current !== null) {
-      window.clearTimeout(quoteTimerRef.current)
-    }
-    quoteTimerRef.current = window.setTimeout(() => {
-      setAvatarQuote(null)
-    }, 2600)
-  }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -76,46 +29,18 @@ export function SiteHeader() {
         <div className="site-header-inner">
           <div className="brand">
             {site.avatar && (
-              <div className="brand-avatar-wrap">
-                <button
-                  type="button"
-                  className="brand-avatar-btn"
-                  aria-label={`戳一下 ${site.name} 的頭像`}
-                  onClick={handleAvatarClick}
-                >
-                  <img
-                    ref={avatarRef}
-                    className="brand-avatar"
-                    src={assetUrl(site.avatar)}
-                    alt=""
-                    aria-hidden="true"
-                    onAnimationEnd={() => {
-                      avatarRef.current?.classList.remove('jelly')
-                    }}
-                  />
-                </button>
-                <AnimatePresence mode="wait">
-                  {avatarQuote && (
-                    <motion.div
-                      key={quoteTick}
-                      className="brand-speech-bubble"
-                      role="status"
-                      aria-live="polite"
-                      initial={{ opacity: 0, y: 6, scale: 0.86 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 4, scale: 0.9 }}
-                      transition={{
-                        type: 'spring',
-                        stiffness: 420,
-                        damping: 22,
-                        mass: 0.7,
-                      }}
-                    >
-                      {avatarQuote}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+              <Link
+                className="brand-avatar-link"
+                to="/"
+                aria-label={`${site.name}，回到首頁`}
+              >
+                <img
+                  className="brand-avatar"
+                  src={assetUrl(site.avatar)}
+                  alt=""
+                  aria-hidden="true"
+                />
+              </Link>
             )}
             <Link
               className="brand-name"

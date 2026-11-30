@@ -178,6 +178,9 @@ export function MusicPlayerProvider({
   const preservePlayingUntilRef = useRef(0)
   const pendingPlayOnReadyRef = useRef(false)
   const lastSpotifyTickAtRef = useRef(0)
+  const pausedPositionRef = useRef(0)
+  const resumeTargetSecRef = useRef<number | null>(null)
+  const resumeGuardUntilRef = useRef(0)
 
   const activeTrack = tracks[activeIndex] ?? tracks[0]
   const activeSpotify = activeTrack ? getSpotifyEmbedInfo(activeTrack.src) : null
@@ -262,7 +265,24 @@ export function MusicPlayerProvider({
       }
 
       if (Number.isFinite(position)) {
-        setPositionSec(Math.max(0, position / 1000))
+        const nextSec = Math.max(0, position / 1000)
+        const targetSec = resumeTargetSecRef.current
+        if (targetSec !== null && now < resumeGuardUntilRef.current) {
+          if (!isPaused && nextSec < 1 && targetSec >= 1) {
+            controllerRef.current?.seek(Math.floor(targetSec))
+            setPositionSec(targetSec)
+            pausedPositionRef.current = targetSec
+          } else {
+            resumeTargetSecRef.current = null
+            setPositionSec(nextSec)
+            pausedPositionRef.current = nextSec
+          }
+        } else if (isPaused && nextSec === 0 && pausedPositionRef.current > 0.5) {
+          // Keep last known progress when paused if embed emits 0
+        } else {
+          setPositionSec(nextSec)
+          pausedPositionRef.current = nextSec
+        }
       }
       if (Number.isFinite(duration) && duration > 0) {
         setSpotifyDurationSec(duration / 1000)
@@ -400,6 +420,9 @@ export function MusicPlayerProvider({
       if (!target) return
 
       const shouldPlay = autoPlay ?? playingRef.current
+      pausedPositionRef.current = 0
+      resumeTargetSecRef.current = null
+      resumeGuardUntilRef.current = 0
       setActiveIndex(nextIndex)
       setPositionSec(0)
       setSpotifyDurationSec(null)
@@ -466,10 +489,19 @@ export function MusicPlayerProvider({
       }
       if (playing) {
         pendingPlayOnReadyRef.current = false
-        controller.pause()
+        pausedPositionRef.current = positionSec
+        resumeTargetSecRef.current = null
+        controller.togglePlay()
       } else {
+        const resumeAt = Math.max(positionSec, pausedPositionRef.current)
+        if (resumeAt >= 1) {
+          resumeTargetSecRef.current = resumeAt
+          resumeGuardUntilRef.current = performance.now() + 1800
+        } else {
+          resumeTargetSecRef.current = null
+        }
         lastSpotifyTickAtRef.current = performance.now()
-        controller.play()
+        controller.togglePlay()
       }
       return
     }
@@ -495,10 +527,12 @@ export function MusicPlayerProvider({
           setPlaying(false)
         })
     }
-  }, [activeTrack, activeSpotify, playing, ensureAudioAnalyser])
+  }, [activeTrack, activeSpotify, playing, positionSec, ensureAudioAnalyser])
 
   const seek = useCallback(
     (seconds: number) => {
+      pausedPositionRef.current = seconds
+      resumeTargetSecRef.current = null
       setPositionSec(seconds)
       lastSpotifyTickAtRef.current = performance.now()
       if (activeSpotify) {
