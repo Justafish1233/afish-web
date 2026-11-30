@@ -51,7 +51,7 @@ JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁（`
 │  │  └─ contact.tsx             # 友站列表（固定副標）與聯絡方式
 │  ├─ components/
 │  │  ├─ layout/                 # SiteLayout、SiteHeader、SiteNav、SiteFooter、SidebarPlayer、SidebarSocials、SidebarWave
-│  │  ├─ ui/                     # button、BusyFish、DecodeText、LoaderMorphing、PlayPauseMorph、SiteStarfield、StarRating、TiltCard
+│  │  ├─ ui/                     # button、BusyFish、CursorFish、DecodeText、LoaderMorphing、PlayPauseMorph、SiteStarfield、StarRating、TiltCard
 │  │  └─ content/                # ArticleCard、ExperienceSection、InterestZones、MarkdownContent、MusicPlayer、PageHeading、ProjectCard
 │  ├─ content/
 │  │  ├─ articles/               # 文章正文：Markdown（.md）

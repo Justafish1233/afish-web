@@ -653,8 +653,10 @@ a:hover {
 
 .site-footer {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.6rem 1rem;
   padding: 1.5rem max(clamp(1.5rem, 5vw, 3.5rem), calc((100% - 52rem) / 2 + clamp(1.5rem, 5vw, 3.5rem)));
   border-top: 1px solid var(--line);
   color: var(--muted);
@@ -663,6 +665,14 @@ a:hover {
 
 .site-footer p {
   margin: 0;
+}
+
+.site-footer-stats {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .site-footer a {
@@ -1050,7 +1060,12 @@ h3 {
 
 .music-intro {
   margin: 0 0 1rem;
-  color: var(--muted);
+  max-width: none;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text);
 }
 
 .music-card {
@@ -2825,7 +2840,29 @@ h3 {
   }
 }
 
+.cursor-fish {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: opacity 0.28s ease;
+  filter: drop-shadow(0 2px 8px rgba(149, 209, 255, 0.35));
+}
+
+@media (pointer: coarse) {
+  .cursor-fish {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .cursor-fish {
+    display: none;
+  }
+
   .site-star {
     opacity: 0.35;
   }

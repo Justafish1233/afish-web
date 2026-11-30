@@ -225,3 +225,80 @@ export function countArticleWords(markdown: string): number {
   const latinWords = (nonCjkText.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) ?? []).length
   return cjkCount + latinWords
 }
+
+function sumWords(values: Array<string | undefined>): number {
+  let total = 0
+  for (const val of values) {
+    if (val) total += countArticleWords(val)
+  }
+  return total
+}
+
+export const totalSiteWords: number = (() => {
+  const chunks: Array<string | undefined> = [
+    site.name,
+    ...site.aliases,
+    ...site.taglineLines,
+    site.description,
+    site.location,
+    ...site.introduction,
+    site.musicIntro,
+    ...site.competitions,
+    ...site.music.flatMap((track) => [track.title, track.artist, track.note]),
+    ...projects.flatMap((project) => [
+      project.title,
+      project.description,
+      ...project.tags,
+    ]),
+    ...[
+      ...experience.work,
+      ...experience.education,
+      ...experience.clubs,
+      ...experience.competitions,
+    ].flatMap((entry) => [
+      entry.title,
+      entry.organization,
+      entry.description,
+      ...entry.details.map((d) => (typeof d === 'string' ? d : d.text)),
+    ]),
+    ...experience.skills.flatMap((skill) => [skill.category, ...skill.items]),
+    ...interests.flatMap((item) => [
+      item.title,
+      item.description,
+      ...item.paragraphs,
+      ...item.details,
+      ...item.bookshelf.flatMap((book) => [
+        book.title,
+        book.author,
+        book.category,
+        book.status,
+        book.note,
+        ...book.quotes.flatMap((q) =>
+          typeof q === 'string' ? [q] : [q.text, q.note],
+        ),
+        ...(Array.isArray(book.review) ? book.review : [book.review]),
+      ]),
+      ...item.gameLibrary.flatMap((game) => [
+        game.title,
+        game.platform,
+        game.genre,
+        game.status,
+        game.note,
+      ]),
+      ...item.vtubers.flatMap((vtuber) => [
+        vtuber.name,
+        vtuber.affiliation,
+        ...vtuber.tags,
+        vtuber.note,
+      ]),
+    ]),
+    ...friends.flatMap((friend) => [friend.name, friend.description]),
+    ...articles.flatMap((article) => [
+      article.title,
+      article.description,
+      ...article.tags,
+      article.body,
+    ]),
+  ]
+  return sumWords(chunks)
+})()
