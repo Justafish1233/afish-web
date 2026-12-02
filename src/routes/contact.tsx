@@ -43,7 +43,10 @@ function FriendsPage() {
     <div className="content-page friends-page">
       <header className="friends-heading">
         <div className="friends-title-row">
-          <h1>友站列表</h1>
+          <h1 className="page-heading-bilingual">
+            <span className="page-heading-en">friends</span>
+            <span className="page-heading-zh">友站列表</span>
+          </h1>
           {friends.length > 0 && (
             <span className="friends-count">共 {friends.length} 位</span>
           )}

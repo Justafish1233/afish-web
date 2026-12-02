@@ -60,6 +60,7 @@ function ArticlesPage() {
   return (
     <div className="content-page">
       <PageHeading
+        enTitle="blog"
         title="文章"
         description="各種小小的感觸，可能包含書評、異想天開、追V心得等。"
       />

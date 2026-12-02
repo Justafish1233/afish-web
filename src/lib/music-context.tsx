@@ -13,7 +13,11 @@ import {
 } from 'react'
 import { assetUrl } from './content'
 import type { MusicTrack } from './content-schema'
-import { getSpotifyEmbedInfo, parseDurationSeconds } from './music'
+import {
+  getSpotifyEmbedInfo,
+  getYouTubeEmbedInfo,
+  parseDurationSeconds,
+} from './music'
 
 interface SpotifyPlaybackUpdateEvent {
   data: {
@@ -55,10 +59,40 @@ interface SpotifyIframeApi {
   ) => void
 }
 
+interface YTPlayer {
+  loadVideoById: (videoId: string) => void
+  cueVideoById: (videoId: string) => void
+  playVideo: () => void
+  pauseVideo: () => void
+  seekTo: (seconds: number, allowSeekAhead: boolean) => void
+  getCurrentTime: () => number
+  getDuration: () => number
+  destroy?: () => void
+}
+
+interface YTNamespace {
+  Player: new (
+    element: HTMLElement,
+    options: {
+      videoId?: string
+      width?: string | number
+      height?: string | number
+      playerVars?: Record<string, string | number>
+      events?: {
+        onReady?: (event: { target: YTPlayer }) => void
+        onStateChange?: (event: { data: number; target: YTPlayer }) => void
+        onError?: (event: { data: number }) => void
+      }
+    },
+  ) => YTPlayer
+}
+
 declare global {
   interface Window {
     SpotifyIframeApi?: SpotifyIframeApi
     onSpotifyIframeApiReady?: (api: SpotifyIframeApi) => void
+    YT?: YTNamespace
+    onYouTubeIframeAPIReady?: () => void
   }
 }
 
@@ -74,6 +108,8 @@ type MusicPlayerContextValue = {
   activeIndex: number
   activeTrack: MusicTrack | undefined
   playing: boolean
+  shuffle: boolean
+  repeat: boolean
   positionSec: number
   durationSec: number
   audioStatus: string
@@ -83,25 +119,89 @@ type MusicPlayerContextValue = {
   selectTrack: (index: number, autoPlay?: boolean) => void
   stepTrack: (delta: number) => void
   togglePlay: () => void
+  toggleShuffle: () => void
+  toggleRepeat: () => void
   seek: (seconds: number) => void
   registerSpotifySlot: (element: HTMLDivElement | null) => void
   stageProps: {
     hasSpotify: boolean
+    hasYouTube: boolean
     activeEmbedUrl: string | null
+    activeEmbedKind: 'youtube' | 'spotify' | null
     activeTrackLabel: string
     isCollection: boolean
     isActiveVisible: boolean
     spotifyFallback: boolean
+    ytFallback: boolean
     style: CSSProperties
     hostContainerRef: RefObject<HTMLDivElement | null>
+    ytHostContainerRef: RefObject<HTMLDivElement | null>
   }
 }
 
 const MusicPlayerContext = createContext<MusicPlayerContextValue | null>(null)
 
 const SPOTIFY_IFRAME_API_URL = 'https://open.spotify.com/embed/iframe-api/v1'
+const YOUTUBE_IFRAME_API_URL = 'https://www.youtube.com/iframe_api'
 
 let spotifyApiPromise: Promise<SpotifyIframeApi> | null = null
+let youtubeApiPromise: Promise<YTNamespace> | null = null
+
+function loadYouTubeIframeApi(): Promise<YTNamespace> {
+  if (typeof window === 'undefined') {
+    return Promise.reject(new Error('SSR unavailable'))
+  }
+  if (window.YT?.Player) {
+    return Promise.resolve(window.YT)
+  }
+  if (youtubeApiPromise) {
+    return youtubeApiPromise
+  }
+
+  youtubeApiPromise = new Promise<YTNamespace>((resolve, reject) => {
+    const previousReady = window.onYouTubeIframeAPIReady
+    let settled = false
+    const finish = () => {
+      if (!settled && window.YT?.Player) {
+        settled = true
+        resolve(window.YT)
+      }
+    }
+
+    window.onYouTubeIframeAPIReady = () => {
+      previousReady?.()
+      finish()
+    }
+
+    const pollId = window.setInterval(() => {
+      if (window.YT?.Player) {
+        window.clearInterval(pollId)
+        finish()
+      }
+    }, 100)
+    window.setTimeout(() => window.clearInterval(pollId), 12000)
+
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script[src="${YOUTUBE_IFRAME_API_URL}"]`,
+    )
+    if (!existing) {
+      const script = document.createElement('script')
+      script.src = YOUTUBE_IFRAME_API_URL
+      script.async = true
+      script.onerror = () => {
+        window.clearInterval(pollId)
+        youtubeApiPromise = null
+        if (!settled) {
+          settled = true
+          reject(new Error('Failed to load YouTube IFrame API'))
+        }
+      }
+      document.body.appendChild(script)
+    }
+  })
+
+  return youtubeApiPromise
+}
 
 function loadSpotifyIframeApi(): Promise<SpotifyIframeApi> {
   if (typeof window === 'undefined') {
@@ -151,7 +251,9 @@ export function MusicPlayerProvider({
 }) {
   const audioRef = useRef<HTMLAudioElement>(null)
   const hostContainerRef = useRef<HTMLDivElement>(null)
+  const ytHostContainerRef = useRef<HTMLDivElement>(null)
   const controllerRef = useRef<SpotifyEmbedController | null>(null)
+  const ytPlayerRef = useRef<YTPlayer | null>(null)
   const audioCtxRef = useRef<AudioContext | null>(null)
   const analyserRef = useRef<AnalyserNode | null>(null)
   const sourceConnectedRef = useRef(false)
@@ -161,14 +263,19 @@ export function MusicPlayerProvider({
 
   const [activeIndex, setActiveIndex] = useState(0)
   const [playing, setPlaying] = useState(false)
+  const [shuffle, setShuffle] = useState(false)
+  const [repeat, setRepeat] = useState(false)
   const [positionSec, setPositionSec] = useState(0)
   const [spotifyDurationSec, setSpotifyDurationSec] = useState<number | null>(
     null,
   )
+  const [ytDurationSec, setYtDurationSec] = useState<number | null>(null)
   const [audioDurationSec, setAudioDurationSec] = useState<number | null>(null)
   const [audioStatus, setAudioStatus] = useState('選一首歌播放')
   const [spotifyReady, setSpotifyReady] = useState(false)
   const [spotifyFallback, setSpotifyFallback] = useState(false)
+  const [ytReady, setYtReady] = useState(false)
+  const [ytFallback, setYtFallback] = useState(false)
   const [analyserNode, setAnalyserNode] = useState<AnalyserNode | null>(null)
   const [slotEl, setSlotEl] = useState<HTMLDivElement | null>(null)
   const [slotBox, setSlotBox] = useState<SlotBox | null>(null)
@@ -177,10 +284,16 @@ export function MusicPlayerProvider({
   playingRef.current = playing
   const preservePlayingUntilRef = useRef(0)
   const pendingPlayOnReadyRef = useRef(false)
+  const pendingYtPlayOnReadyRef = useRef(false)
   const lastSpotifyTickAtRef = useRef(0)
+  const pausedPositionRef = useRef(0)
+  const resumeTargetSecRef = useRef<number | null>(null)
+  const resumeGuardUntilRef = useRef(0)
+  const stepTrackRef = useRef<(delta: number, autoPlay?: boolean) => void>(() => {})
 
   const activeTrack = tracks[activeIndex] ?? tracks[0]
   const activeSpotify = activeTrack ? getSpotifyEmbedInfo(activeTrack.src) : null
+  const activeYouTube = activeTrack ? getYouTubeEmbedInfo(activeTrack.src) : null
   const firstSpotify = useMemo(() => {
     for (const track of tracks) {
       const info = getSpotifyEmbedInfo(track.src)
@@ -188,15 +301,26 @@ export function MusicPlayerProvider({
     }
     return null
   }, [tracks])
+  const firstYouTube = useMemo(() => {
+    for (const track of tracks) {
+      const info = getYouTubeEmbedInfo(track.src)
+      if (info) return info
+    }
+    return null
+  }, [tracks])
 
   const fallbackDuration = parseDurationSeconds(activeTrack?.duration)
-  const durationSec = activeSpotify
-    ? spotifyDurationSec && spotifyDurationSec > 0
-      ? spotifyDurationSec
+  const durationSec = activeYouTube
+    ? ytDurationSec && ytDurationSec > 0
+      ? ytDurationSec
       : fallbackDuration
-    : audioDurationSec && audioDurationSec > 0
-      ? audioDurationSec
-      : fallbackDuration
+    : activeSpotify
+      ? spotifyDurationSec && spotifyDurationSec > 0
+        ? spotifyDurationSec
+        : fallbackDuration
+      : audioDurationSec && audioDurationSec > 0
+        ? audioDurationSec
+        : fallbackDuration
 
   const ensureAudioAnalyser = useCallback(() => {
     const audio = audioRef.current
@@ -262,7 +386,24 @@ export function MusicPlayerProvider({
       }
 
       if (Number.isFinite(position)) {
-        setPositionSec(Math.max(0, position / 1000))
+        const nextSec = Math.max(0, position / 1000)
+        const targetSec = resumeTargetSecRef.current
+        if (targetSec !== null && now < resumeGuardUntilRef.current) {
+          if (!isPaused && nextSec < 1 && targetSec >= 1) {
+            controllerRef.current?.seek(Math.floor(targetSec))
+            setPositionSec(targetSec)
+            pausedPositionRef.current = targetSec
+          } else {
+            resumeTargetSecRef.current = null
+            setPositionSec(nextSec)
+            pausedPositionRef.current = nextSec
+          }
+        } else if (isPaused && nextSec === 0 && pausedPositionRef.current > 0.5) {
+          // Keep last known progress when paused if embed emits 0
+        } else {
+          setPositionSec(nextSec)
+          pausedPositionRef.current = nextSec
+        }
       }
       if (Number.isFinite(duration) && duration > 0) {
         setSpotifyDurationSec(duration / 1000)
@@ -354,6 +495,126 @@ export function MusicPlayerProvider({
     return () => window.clearInterval(timer)
   }, [playing, activeSpotify, durationSec])
 
+  useEffect(() => {
+    const container = ytHostContainerRef.current
+    if (!container || !firstYouTube) return
+
+    let disposed = false
+    let localPlayer: YTPlayer | null = null
+    let fallbackTimer: number | null = null
+
+    container.replaceChildren()
+    const mountTarget = document.createElement('div')
+    container.appendChild(mountTarget)
+
+    fallbackTimer = window.setTimeout(() => {
+      if (!disposed && !ytPlayerRef.current) {
+        setYtFallback(true)
+      }
+    }, 12000)
+
+    void loadYouTubeIframeApi()
+      .then((api) => {
+        if (disposed) return
+        localPlayer = new api.Player(mountTarget, {
+          videoId: firstYouTube.videoId,
+          width: '100%',
+          height: '100%',
+          playerVars: {
+            rel: 0,
+            modestbranding: 1,
+            playsinline: 1,
+            origin: window.location.origin,
+          },
+          events: {
+            onReady: (event) => {
+              if (disposed) return
+              if (fallbackTimer !== null) {
+                window.clearTimeout(fallbackTimer)
+                fallbackTimer = null
+              }
+              ytPlayerRef.current = event.target
+              setYtReady(true)
+              setYtFallback(false)
+              setAudioStatus('')
+              const dur = event.target.getDuration()
+              if (Number.isFinite(dur) && dur > 0) {
+                setYtDurationSec(dur)
+              }
+              if (pendingYtPlayOnReadyRef.current) {
+                pendingYtPlayOnReadyRef.current = false
+                event.target.playVideo()
+              }
+            },
+            onStateChange: (event) => {
+              if (disposed) return
+              if (event.data === 1) {
+                setAudioStatus('')
+                setPlaying(true)
+                const dur = event.target.getDuration()
+                if (Number.isFinite(dur) && dur > 0) {
+                  setYtDurationSec(dur)
+                }
+                const cur = event.target.getCurrentTime()
+                if (Number.isFinite(cur) && cur >= 0) {
+                  setPositionSec(cur)
+                }
+              } else if (event.data === 2) {
+                setPlaying(false)
+                const cur = event.target.getCurrentTime()
+                if (Number.isFinite(cur) && cur >= 0) {
+                  setPositionSec(cur)
+                }
+              } else if (event.data === 0) {
+                stepTrackRef.current(1, true)
+              }
+            },
+            onError: (event) => {
+              if (!disposed) {
+                setAudioStatus(
+                  `無法在內嵌播放器播放（代碼 ${event.data}），請點右上角 YT Music 開啟`,
+                )
+                setPlaying(false)
+              }
+            },
+          },
+        })
+      })
+      .catch(() => {
+        if (!disposed) {
+          setYtReady(false)
+          setYtFallback(true)
+        }
+      })
+
+    return () => {
+      disposed = true
+      if (fallbackTimer !== null) {
+        window.clearTimeout(fallbackTimer)
+      }
+      localPlayer?.destroy?.()
+      ytPlayerRef.current = null
+      container.replaceChildren()
+    }
+  }, [firstYouTube])
+
+  useEffect(() => {
+    if (!playing || !activeYouTube) return
+    const timer = window.setInterval(() => {
+      const player = ytPlayerRef.current
+      if (!player) return
+      const cur = player.getCurrentTime()
+      const dur = player.getDuration()
+      if (Number.isFinite(cur) && cur >= 0) {
+        setPositionSec(cur)
+      }
+      if (Number.isFinite(dur) && dur > 0) {
+        setYtDurationSec(dur)
+      }
+    }, 250)
+    return () => window.clearInterval(timer)
+  }, [playing, activeYouTube])
+
   const measureSlot = useCallback(() => {
     const col = contentColRef.current
     if (!col || !slotEl) {
@@ -400,15 +661,43 @@ export function MusicPlayerProvider({
       if (!target) return
 
       const shouldPlay = autoPlay ?? playingRef.current
+      pausedPositionRef.current = 0
+      resumeTargetSecRef.current = null
+      resumeGuardUntilRef.current = 0
       setActiveIndex(nextIndex)
       setPositionSec(0)
       setSpotifyDurationSec(null)
+      setYtDurationSec(null)
       setAudioDurationSec(null)
+
+      const ytInfo = getYouTubeEmbedInfo(target.src)
+      if (ytInfo) {
+        if (audioRef.current) {
+          audioRef.current.pause()
+        }
+        if (controllerRef.current && playingRef.current) {
+          controllerRef.current.pause()
+        }
+        const player = ytPlayerRef.current
+        if (player && ytReady && ytInfo.videoId) {
+          if (shouldPlay) {
+            player.loadVideoById(ytInfo.videoId)
+          } else {
+            player.cueVideoById(ytInfo.videoId)
+          }
+        } else if (shouldPlay) {
+          pendingYtPlayOnReadyRef.current = true
+        }
+        return
+      }
 
       const spotifyInfo = getSpotifyEmbedInfo(target.src)
       if (spotifyInfo) {
         if (audioRef.current) {
           audioRef.current.pause()
+        }
+        if (ytPlayerRef.current && playingRef.current) {
+          ytPlayerRef.current.pauseVideo()
         }
         const controller = controllerRef.current
         if (controller) {
@@ -431,6 +720,9 @@ export function MusicPlayerProvider({
       if (playingRef.current && controllerRef.current) {
         controllerRef.current.pause()
       }
+      if (playingRef.current && ytPlayerRef.current) {
+        ytPlayerRef.current.pauseVideo()
+      }
       const audio = audioRef.current
       if (!audio) return
       ensureAudioAnalyser()
@@ -444,20 +736,62 @@ export function MusicPlayerProvider({
           setPlaying(false)
         })
     },
-    [tracks, ensureAudioAnalyser],
+    [tracks, ytReady, ensureAudioAnalyser],
   )
 
   const stepTrack = useCallback(
-    (delta: number) => {
+    (delta: number, autoPlay?: boolean) => {
       if (tracks.length === 0) return
+      if (repeat && autoPlay) {
+        if (activeYouTube && ytPlayerRef.current) {
+          ytPlayerRef.current.seekTo(0, true)
+          ytPlayerRef.current.playVideo()
+          setPositionSec(0)
+          return
+        }
+        selectTrack(activeIndex, true)
+        return
+      }
+      if (shuffle && tracks.length > 1) {
+        const candidates = tracks
+          .map((_, idx) => idx)
+          .filter((idx) => idx !== activeIndex)
+        const randomIdx =
+          candidates[Math.floor(Math.random() * candidates.length)] ?? 0
+        selectTrack(randomIdx, autoPlay)
+        return
+      }
       const nextIndex = (activeIndex + delta + tracks.length) % tracks.length
-      selectTrack(nextIndex)
+      selectTrack(nextIndex, autoPlay)
     },
-    [activeIndex, tracks.length, selectTrack],
+    [activeIndex, tracks, repeat, shuffle, activeYouTube, selectTrack],
   )
+  stepTrackRef.current = stepTrack
+
+  const toggleShuffle = useCallback(() => {
+    setShuffle((prev) => !prev)
+  }, [])
+
+  const toggleRepeat = useCallback(() => {
+    setRepeat((prev) => !prev)
+  }, [])
 
   const togglePlay = useCallback(() => {
     if (!activeTrack) return
+    if (activeYouTube) {
+      const player = ytPlayerRef.current
+      if (!player || !ytReady) {
+        pendingYtPlayOnReadyRef.current = !playing
+        return
+      }
+      if (playing) {
+        pendingYtPlayOnReadyRef.current = false
+        player.pauseVideo()
+      } else {
+        player.playVideo()
+      }
+      return
+    }
     if (activeSpotify) {
       const controller = controllerRef.current
       if (!controller) {
@@ -466,10 +800,19 @@ export function MusicPlayerProvider({
       }
       if (playing) {
         pendingPlayOnReadyRef.current = false
-        controller.pause()
+        pausedPositionRef.current = positionSec
+        resumeTargetSecRef.current = null
+        controller.togglePlay()
       } else {
+        const resumeAt = Math.max(positionSec, pausedPositionRef.current)
+        if (resumeAt >= 1) {
+          resumeTargetSecRef.current = resumeAt
+          resumeGuardUntilRef.current = performance.now() + 1800
+        } else {
+          resumeTargetSecRef.current = null
+        }
         lastSpotifyTickAtRef.current = performance.now()
-        controller.play()
+        controller.togglePlay()
       }
       return
     }
@@ -495,12 +838,18 @@ export function MusicPlayerProvider({
           setPlaying(false)
         })
     }
-  }, [activeTrack, activeSpotify, playing, ensureAudioAnalyser])
+  }, [activeTrack, activeYouTube, activeSpotify, ytReady, playing, positionSec, ensureAudioAnalyser])
 
   const seek = useCallback(
     (seconds: number) => {
+      pausedPositionRef.current = seconds
+      resumeTargetSecRef.current = null
       setPositionSec(seconds)
       lastSpotifyTickAtRef.current = performance.now()
+      if (activeYouTube) {
+        ytPlayerRef.current?.seekTo(seconds, true)
+        return
+      }
       if (activeSpotify) {
         controllerRef.current?.seek(Math.floor(seconds))
         return
@@ -509,10 +858,15 @@ export function MusicPlayerProvider({
         audioRef.current.currentTime = seconds
       }
     },
-    [activeSpotify],
+    [activeYouTube, activeSpotify],
   )
 
-  const isActiveVisible = Boolean(slotBox && activeSpotify)
+  const activeEmbedKind: 'youtube' | 'spotify' | null = activeYouTube
+    ? 'youtube'
+    : activeSpotify
+      ? 'spotify'
+      : null
+  const isActiveVisible = Boolean(slotBox && activeEmbedKind)
   const stageStyle: CSSProperties =
     isActiveVisible && slotBox
       ? {
@@ -525,16 +879,27 @@ export function MusicPlayerProvider({
           pointerEvents: 'auto',
           zIndex: 2,
         }
-      : {
-          position: 'fixed',
-          left: '-9999px',
-          top: 0,
-          width: 320,
-          height: 152,
-          opacity: 0,
-          pointerEvents: 'none',
-          zIndex: -1,
-        }
+      : firstYouTube
+        ? {
+            position: 'fixed',
+            left: 0,
+            bottom: 0,
+            width: 220,
+            height: 220,
+            opacity: 0.001,
+            pointerEvents: 'none',
+            zIndex: -1,
+          }
+        : {
+            position: 'fixed',
+            left: '-9999px',
+            top: 0,
+            width: 320,
+            height: 152,
+            opacity: 0,
+            pointerEvents: 'none',
+            zIndex: -1,
+          }
 
   const value = useMemo<MusicPlayerContextValue>(
     () => ({
@@ -542,6 +907,8 @@ export function MusicPlayerProvider({
       activeIndex,
       activeTrack,
       playing,
+      shuffle,
+      repeat,
       positionSec,
       durationSec,
       audioStatus,
@@ -551,19 +918,27 @@ export function MusicPlayerProvider({
       selectTrack,
       stepTrack,
       togglePlay,
+      toggleShuffle,
+      toggleRepeat,
       seek,
       registerSpotifySlot: setSlotEl,
       stageProps: {
         hasSpotify: Boolean(firstSpotify),
-        activeEmbedUrl: activeSpotify?.url ?? null,
+        hasYouTube: Boolean(firstYouTube),
+        activeEmbedUrl: activeYouTube?.url ?? activeSpotify?.url ?? null,
+        activeEmbedKind,
         activeTrackLabel: activeTrack
-          ? `${activeTrack.title} — ${activeTrack.artist} Spotify 播放器`
-          : 'Spotify 播放器',
-        isCollection: Boolean(activeSpotify?.isCollection),
+          ? `${activeTrack.title} — ${activeTrack.artist} 音樂播放器`
+          : '音樂播放器',
+        isCollection: Boolean(
+          activeYouTube?.isCollection ?? activeSpotify?.isCollection,
+        ),
         isActiveVisible,
         spotifyFallback,
+        ytFallback,
         style: stageStyle,
         hostContainerRef,
+        ytHostContainerRef,
       },
     }),
     [
@@ -571,18 +946,26 @@ export function MusicPlayerProvider({
       activeIndex,
       activeTrack,
       playing,
+      shuffle,
+      repeat,
       positionSec,
       durationSec,
       audioStatus,
       spotifyReady,
       spotifyFallback,
+      ytFallback,
       analyserNode,
       selectTrack,
       stepTrack,
       togglePlay,
+      toggleShuffle,
+      toggleRepeat,
       seek,
       firstSpotify,
+      firstYouTube,
+      activeYouTube,
       activeSpotify,
+      activeEmbedKind,
       isActiveVisible,
       stageStyle,
     ],
@@ -605,7 +988,7 @@ export function MusicPlayerProvider({
         }}
         onPlay={() => setPlaying(true)}
         onPause={() => {
-          if (!activeSpotify) setPlaying(false)
+          if (!activeSpotify && !activeYouTube) setPlaying(false)
         }}
         onEnded={() => stepTrack(1)}
         onError={() => {
@@ -619,7 +1002,10 @@ export function MusicPlayerProvider({
 
 export function SpotifyEmbedStage() {
   const { stageProps } = useMusicPlayer()
-  if (!stageProps.hasSpotify) return null
+  if (!stageProps.hasSpotify && !stageProps.hasYouTube) return null
+
+  const showYouTube = stageProps.activeEmbedKind === 'youtube'
+  const showSpotify = stageProps.activeEmbedKind === 'spotify'
 
   return (
     <div
@@ -627,22 +1013,39 @@ export function SpotifyEmbedStage() {
       style={stageProps.style}
       aria-hidden={!stageProps.isActiveVisible}
     >
-      <div
-        ref={stageProps.hostContainerRef}
-        className="spotify-api-host"
-        style={stageProps.spotifyFallback ? { display: 'none' } : undefined}
-      />
-      {stageProps.spotifyFallback && stageProps.activeEmbedUrl && (
-        <iframe
-          key={stageProps.activeEmbedUrl}
-          className="spotify-embed"
-          title={stageProps.activeTrackLabel}
-          src={stageProps.activeEmbedUrl}
-          height={stageProps.isCollection ? 352 : 152}
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-          loading="lazy"
+      {stageProps.hasYouTube && (
+        <div
+          ref={stageProps.ytHostContainerRef}
+          className="spotify-api-host youtube-api-host"
+          style={
+            !showYouTube || stageProps.ytFallback ? { display: 'none' } : undefined
+          }
         />
       )}
+      {stageProps.hasSpotify && (
+        <div
+          ref={stageProps.hostContainerRef}
+          className="spotify-api-host"
+          style={
+            !showSpotify || stageProps.spotifyFallback
+              ? { display: 'none' }
+              : undefined
+          }
+        />
+      )}
+      {((showYouTube && stageProps.ytFallback) ||
+        (showSpotify && stageProps.spotifyFallback)) &&
+        stageProps.activeEmbedUrl && (
+          <iframe
+            key={stageProps.activeEmbedUrl}
+            className="spotify-embed"
+            title={stageProps.activeTrackLabel}
+            src={stageProps.activeEmbedUrl}
+            height={stageProps.isCollection ? 352 : 210}
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+          />
+        )}
     </div>
   )
 }

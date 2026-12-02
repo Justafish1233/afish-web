@@ -79,6 +79,13 @@ for (const [name, schema] of yamlSchemas) {
         checkPublicAsset(relPath, track.src, '音檔')
       }
     }
+    if (name === 'projects.yaml') {
+      for (const project of result) {
+        if (project.image) {
+          checkPublicAsset(relPath, project.image, '專案封面圖片')
+        }
+      }
+    }
     if (name === 'friends.yaml') {
       for (const friend of result) {
         if (friend.avatar) {

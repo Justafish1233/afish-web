@@ -1,11 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { MusicPlayer } from '../components/content/MusicPlayer'
 import { DecodeText } from '../components/ui/DecodeText'
 import { BusyFish } from '../components/ui/BusyFish'
 import { TiltCard } from '../components/ui/TiltCard'
 import { articles, assetUrl, experience, projects, site } from '../lib/content'
+
+const AVATAR_QUOTES = [
+  '啵啵啵',
+  '好耶 摸摸頭(*´꒳`*)',
+  '宅魚辦事 包你滿意owob',
+  '宅魚萬事屋開張!',
+  'weeeeeeeeee(ﾉ>ω<)ﾉ',
+] as const
 
 export const Route = createFileRoute('/')({
   head: () => ({
@@ -22,6 +30,46 @@ export const Route = createFileRoute('/')({
 
 function HomePage() {
   const [rolled, setRolled] = useState(false)
+  const [avatarQuote, setAvatarQuote] = useState<string | null>(null)
+  const [quoteTick, setQuoteTick] = useState(0)
+  const avatarRef = useRef<HTMLImageElement>(null)
+  const quoteTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (quoteTimerRef.current !== null) {
+        window.clearTimeout(quoteTimerRef.current)
+      }
+    }
+  }, [])
+
+  function handleAvatarClick() {
+    const img = avatarRef.current
+    if (img) {
+      img.classList.remove('jelly')
+      void img.offsetWidth
+      img.classList.add('jelly')
+    }
+
+    const candidates =
+      avatarQuote && AVATAR_QUOTES.length > 1
+        ? AVATAR_QUOTES.filter((item) => item !== avatarQuote)
+        : AVATAR_QUOTES
+    const nextQuote =
+      candidates[Math.floor(Math.random() * candidates.length)] ??
+      AVATAR_QUOTES[0]
+
+    setAvatarQuote(nextQuote)
+    setQuoteTick((tick) => tick + 1)
+
+    if (quoteTimerRef.current !== null) {
+      window.clearTimeout(quoteTimerRef.current)
+    }
+    quoteTimerRef.current = window.setTimeout(() => {
+      setAvatarQuote(null)
+    }, 2600)
+  }
+
   const featured = projects.find((item) => item.featured) ?? projects[0]
   const latest = articles[0]
   const experienceCompetitions = experience.competitions.flatMap((entry) =>
@@ -76,11 +124,43 @@ function HomePage() {
                 className="hero-bubble hero-bubble-bl"
                 aria-hidden="true"
               />
-              <img
-                className="hero-avatar"
-                src={assetUrl(site.avatar)}
-                alt={site.avatarAlt ?? `${site.name} 的個人頭像`}
-              />
+              <button
+                type="button"
+                className="hero-avatar-btn"
+                aria-label={`戳一下 ${site.name} 的頭像`}
+                onClick={handleAvatarClick}
+              >
+                <img
+                  ref={avatarRef}
+                  className="hero-avatar"
+                  src={assetUrl(site.avatar)}
+                  alt={site.avatarAlt ?? `${site.name} 的個人頭像`}
+                  onAnimationEnd={() => {
+                    avatarRef.current?.classList.remove('jelly')
+                  }}
+                />
+              </button>
+              <AnimatePresence mode="wait">
+                {avatarQuote && (
+                  <motion.div
+                    key={quoteTick}
+                    className="brand-speech-bubble hero-speech-bubble"
+                    role="status"
+                    aria-live="polite"
+                    initial={{ opacity: 0, y: 6, scale: 0.86 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.9 }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 420,
+                      damping: 22,
+                      mass: 0.7,
+                    }}
+                  >
+                    {avatarQuote}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           )}
         </div>
@@ -153,50 +233,32 @@ function HomePage() {
         </TiltCard>
       </section>
 
+      <MusicPlayer tracks={site.music} intro={site.musicIntro} />
+
       <div className="home-lower-grid">
-        <div className="home-lower-left">
-          <MusicPlayer tracks={site.music} intro={site.musicIntro} />
-
-          {ongoingCompetitions.length > 0 && (
-            <section
-              className="home-section home-competitions-section"
-              aria-labelledby="busy-title"
-            >
-              <h2 id="busy-title" className="busy-heading">
-                <span>競賽</span>
-                <span
-                  className="busy-loader-track"
-                  data-rolled={rolled ? 'true' : 'false'}
-                >
-                  <motion.button
-                    type="button"
-                    layout
-                    className="busy-loader-trigger"
-                    aria-label={rolled ? '讓小魚游回左邊' : '讓小魚游到右邊'}
-                    aria-pressed={rolled}
-                    transition={{ type: 'spring', stiffness: 150, damping: 18 }}
-                    onClick={() => setRolled((prev) => !prev)}
-                  >
-                    <BusyFish facing={rolled ? 'left' : 'right'} size={34} />
-                  </motion.button>
-                </span>
-              </h2>
-              <ul className="competition-list">
-                {ongoingCompetitions.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
-
         {(latest || featured) && (
           <section
-            className="home-section home-lower-right home-feed-section"
+            className="home-section home-feed-section"
             aria-labelledby="feed-title"
           >
-            <h2 id="feed-title" className="home-feed-heading">
-              最新文章、最新專案
+            <h2 id="feed-title" className="home-feed-heading busy-heading">
+              <span>最新文章、最新專案</span>
+              <span
+                className="busy-loader-track"
+                data-rolled={rolled ? 'true' : 'false'}
+              >
+                <motion.button
+                  type="button"
+                  layout
+                  className="busy-loader-trigger"
+                  aria-label={rolled ? '讓小魚游回左邊' : '讓小魚游到右邊'}
+                  aria-pressed={rolled}
+                  transition={{ type: 'spring', stiffness: 150, damping: 18 }}
+                  onClick={() => setRolled((prev) => !prev)}
+                >
+                  <BusyFish facing={rolled ? 'left' : 'right'} size={34} />
+                </motion.button>
+              </span>
             </h2>
             <div className="home-feed-list">
               {latest && (
@@ -232,6 +294,22 @@ function HomePage() {
               <Link to="/articles">閱讀所有文章</Link>
               <Link to="/projects">查看所有專案</Link>
             </div>
+          </section>
+        )}
+
+        {ongoingCompetitions.length > 0 && (
+          <section
+            className="home-section home-competitions-section"
+            aria-labelledby="busy-title"
+          >
+            <h2 id="busy-title" className="home-feed-heading">
+              競賽
+            </h2>
+            <ul className="competition-list">
+              {ongoingCompetitions.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
           </section>
         )}
       </div>

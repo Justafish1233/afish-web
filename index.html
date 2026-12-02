@@ -3,27 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- gh-pages-static-fallback:start -->
-    <script>
-      ;(function () {
-        if (location.protocol !== 'http:' && location.protocol !== 'https:') return
-        var base = '/afish-web'
-        var docsBase = '/afish-web/docs/'
-        if (location.pathname.indexOf(docsBase) === 0) return
-        if (
-          location.pathname !== base &&
-          location.pathname.indexOf(base + '/') !== 0
-        ) {
-          return
-        }
-        var rest = location.pathname
-          .slice(base.length)
-          .replace(/^\/+/, '')
-          .replace(/^index\.html$/i, '')
-        location.replace(docsBase + rest + location.search + location.hash)
-      })()
-    </script>
-    <!-- gh-pages-static-fallback:end -->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#000000" />
     <meta
       name="description"

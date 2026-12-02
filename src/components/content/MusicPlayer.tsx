@@ -1,10 +1,25 @@
-import { type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Collapsible } from '@base-ui/react/collapsible'
-import { ArrowUpRight, ChevronDown, Disc3, ListMusic } from 'lucide-react'
-import { getSpotifyEmbedInfo, SPOTIFY_PLAYLIST_URL } from '../../lib/music'
+import {
+  ArrowUpRight,
+  ChevronDown,
+  Disc3,
+  ListMusic,
+  PlusCircle,
+} from 'lucide-react'
+import {
+  formatSeconds,
+  getSpotifyEmbedInfo,
+  getYouTubeEmbedInfo,
+  SPOTIFY_PLAYLIST_URL,
+  YOUTUBE_MUSIC_PLAYLIST_URL,
+} from '../../lib/music'
 import { useMusicPlayer } from '../../lib/music-context'
 import type { MusicTrack } from '../../lib/content-schema'
 import { Button } from '../ui/button'
+import { PlayPauseMorph } from '../ui/PlayPauseMorph'
+
+const DEFAULT_CARD_BG = '#1e2838'
 
 export function MusicPlayer({
   tracks: propTracks,
@@ -18,18 +33,120 @@ export function MusicPlayer({
     activeIndex,
     activeTrack,
     playing,
+    positionSec,
+    durationSec,
     audioStatus,
     selectTrack,
     togglePlay,
+    seek,
     registerSpotifySlot,
   } = useMusicPlayer()
 
   const tracks = contextTracks.length > 0 ? contextTracks : (propTracks ?? [])
   const currentTrack = activeTrack ?? tracks[0]
 
+  const ytEmbed = currentTrack ? getYouTubeEmbedInfo(currentTrack.src) : null
+  const customColor = currentTrack?.color
+  const [cardBg, setCardBg] = useState(customColor ?? DEFAULT_CARD_BG)
+  const thumbnailUrl = ytEmbed?.thumbnailUrl
+
+  useEffect(() => {
+    if (customColor) {
+      setCardBg(customColor)
+      return
+    }
+    if (!thumbnailUrl) {
+      setCardBg(DEFAULT_CARD_BG)
+      return
+    }
+    let cancelled = false
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => {
+      if (cancelled) return
+      try {
+        const canvas = document.createElement('canvas')
+        canvas.width = 24
+        canvas.height = 24
+        const ctx = canvas.getContext('2d')
+        if (!ctx) return
+        // Crop center region to avoid top/bottom letterbox bars on YouTube thumbnails
+        const sx = img.width * 0.18
+        const sy = img.height * 0.16
+        const sw = img.width * 0.64
+        const sh = img.height * 0.68
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 24, 24)
+        const { data } = ctx.getImageData(0, 0, 24, 24)
+        let rSum = 0
+        let gSum = 0
+        let bSum = 0
+        let weightSum = 0
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i]
+          const g = data[i + 1]
+          const b = data[i + 2]
+          const max = Math.max(r, g, b)
+          const min = Math.min(r, g, b)
+          const chroma = max - min
+          const satWeight = chroma * chroma + 8
+          rSum += r * satWeight
+          gSum += g * satWeight
+          bSum += b * satWeight
+          weightSum += satWeight
+        }
+        if (weightSum === 0) return
+
+        // Convert averaged RGB -> HSL to boost saturation cleanly while keeping white text legible
+        const rNorm = rSum / weightSum / 255
+        const gNorm = gSum / weightSum / 255
+        const bNorm = bSum / weightSum / 255
+        const max = Math.max(rNorm, gNorm, bNorm)
+        const min = Math.min(rNorm, gNorm, bNorm)
+        const d = max - min
+        let h = 0
+        if (d > 0) {
+          if (max === rNorm) h = ((gNorm - bNorm) / d + (gNorm < bNorm ? 6 : 0)) / 6
+          else if (max === gNorm) h = ((bNorm - rNorm) / d + 2) / 6
+          else h = ((rNorm - gNorm) / d + 4) / 6
+        }
+        const origL = (max + min) / 2
+        const origS = d === 0 ? 0 : d / (1 - Math.abs(2 * origL - 1))
+
+        const boostedS =
+          origS > 0.08 ? Math.min(0.88, Math.max(origS * 1.45, 0.62)) : 0.28
+        const richL = Math.min(0.4, Math.max(origL * 0.72, 0.28))
+
+        const huePct = Math.round(h * 360)
+        const satPct = Math.round(boostedS * 100)
+        const lightPct = Math.round(richL * 100)
+        setCardBg(`hsl(${huePct} ${satPct}% ${lightPct}%)`)
+      } catch {
+        setCardBg(DEFAULT_CARD_BG)
+      }
+    }
+    img.onerror = () => {
+      if (!cancelled) setCardBg(DEFAULT_CARD_BG)
+    }
+    img.src = thumbnailUrl
+    return () => {
+      cancelled = true
+    }
+  }, [customColor, thumbnailUrl])
+
   if (tracks.length === 0 || !currentTrack) return null
 
-  const spotifyEmbed = getSpotifyEmbedInfo(currentTrack.src)
+  const spotifyEmbed = ytEmbed ? null : getSpotifyEmbedInfo(currentTrack.src)
+  const isEmbed = Boolean(ytEmbed || spotifyEmbed)
+  const playlistUrl = ytEmbed ? YOUTUBE_MUSIC_PLAYLIST_URL : SPOTIFY_PLAYLIST_URL
+  const playlistLabel = ytEmbed
+    ? '在 YouTube Music 查看完整歌單（afish-web）'
+    : '在 Spotify 查看完整歌單（afish-web歌單）'
+
+  const progressPct =
+    durationSec > 0
+      ? Math.min(100, Math.max(0, (positionSec / durationSec) * 100))
+      : 0
+  const remainingSec = Math.max(0, durationSec - positionSec)
 
   return (
     <section className="home-section home-music-section" aria-label="音樂播放清單">
@@ -48,15 +165,20 @@ export function MusicPlayer({
               <span className="music-duration">{currentTrack.duration}</span>
             )}
           </div>
-          {spotifyEmbed && (
+          {isEmbed && (
             <a
               className="music-external-link"
               href={currentTrack.src}
               target="_blank"
               rel="noreferrer"
-              aria-label={`在 Spotify 開啟 ${currentTrack.title}`}
+              aria-label={
+                ytEmbed
+                  ? `在 YouTube Music 開啟 ${currentTrack.title}`
+                  : `在 Spotify 開啟 ${currentTrack.title}`
+              }
             >
-              Spotify <ArrowUpRight size={14} aria-hidden="true" />
+              {ytEmbed ? 'YT Music' : 'Spotify'}{' '}
+              <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           )}
         </div>
@@ -65,7 +187,85 @@ export function MusicPlayer({
           <p className="music-track-note">{currentTrack.note}</p>
         )}
 
-        {spotifyEmbed ? (
+        {ytEmbed && audioStatus.includes('無法') && (
+          <p className="music-track-note">{audioStatus}</p>
+        )}
+
+        {ytEmbed ? (
+          <div
+            className="yt-embed-card"
+            style={{ backgroundColor: cardBg }}
+          >
+            {ytEmbed.thumbnailUrl ? (
+              <img
+                className="yt-embed-cover"
+                src={ytEmbed.thumbnailUrl}
+                alt={`${currentTrack.title} 封面`}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <div
+                className="yt-embed-cover yt-spotify-cover-fallback"
+                aria-hidden="true"
+              >
+                <Disc3
+                  size={28}
+                  className={playing ? 'music-disc is-spinning' : 'music-disc'}
+                />
+              </div>
+            )}
+
+            <div className="yt-embed-body">
+              <div className="yt-embed-info">
+                <strong className="yt-embed-title">{currentTrack.title}</strong>
+                <span className="yt-embed-artist">{currentTrack.artist}</span>
+                <a
+                  className="yt-embed-save-link"
+                  href={playlistUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <PlusCircle size={15} aria-hidden="true" />
+                  <span>在 YouTube Music 上收藏</span>
+                </a>
+              </div>
+
+              <div className="yt-embed-controls-row">
+                <div className="yt-spotify-slider-wrap">
+                  <input
+                    type="range"
+                    className="yt-spotify-slider"
+                    aria-label="播放進度"
+                    min={0}
+                    max={Math.max(1, Math.round(durationSec))}
+                    value={Math.min(
+                      Math.round(durationSec),
+                      Math.round(positionSec),
+                    )}
+                    onChange={(event) => seek(Number(event.target.value))}
+                    style={
+                      { '--progress-pct': `${progressPct}%` } as CSSProperties
+                    }
+                  />
+                </div>
+                <span className="yt-embed-remaining">
+                  -{formatSeconds(remainingSec)}
+                </span>
+                <PlayPauseMorph
+                  isPlaying={playing}
+                  onPlayingChange={() => togglePlay()}
+                  className="yt-spotify-play-btn"
+                  ariaLabel={
+                    playing
+                      ? `暫停 ${currentTrack.title}`
+                      : `播放 ${currentTrack.title}`
+                  }
+                />
+              </div>
+            </div>
+          </div>
+        ) : spotifyEmbed ? (
           <div
             ref={registerSpotifySlot}
             className={
@@ -133,8 +333,8 @@ export function MusicPlayer({
                 })}
               </ol>
               <p className="playlist-footer">
-                <a href={SPOTIFY_PLAYLIST_URL} target="_blank" rel="noreferrer">
-                  在 Spotify 查看完整歌單（afish-web歌單）
+                <a href={playlistUrl} target="_blank" rel="noreferrer">
+                  {playlistLabel}
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
               </p>

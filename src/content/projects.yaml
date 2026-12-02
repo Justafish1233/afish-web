@@ -2,5 +2,8 @@
   title: afish個人網站
   description: 留下自己的成長足跡。
   tags: [React, TypeScript, Tailwind CSS]
-  links: []
+  image: images/project/afish-web.png
+  links:
+    - label: 線上展示
+      href: https://justafish1233.github.io/afish-web/
   featured: true
