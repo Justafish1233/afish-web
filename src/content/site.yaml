@@ -16,23 +16,27 @@ music:
   - order: 1
     title: 如果曾經哼出這旋律
     artist: 森森鈴蘭
-    duration: "04:12"
-    src: https://open.spotify.com/track/4EzV8VXKR3wAJWlyDOB4qa
+    duration: "04:13"
+    color: "#0f4799"
+    src: https://music.youtube.com/watch?v=p2xb5Yb1vak&list=PLUP28qq2XFUI
   - order: 2
     title: Pray
     artist: 瑪格麗特 · 諾爾絲
-    duration: "04:03"
-    src: https://open.spotify.com/track/2FTatHJt3ILwzEHullwivj
+    duration: "04:02"
+    color: "#614507"
+    src: https://music.youtube.com/watch?v=WwduRhc_PZE&list=PLUP28qq2XFUI
   - order: 3
     title: Science (feat. KASANE TETO)
     artist: MIMI, Kasane Teto
     duration: "03:08"
-    src: https://open.spotify.com/track/4ZdMkT4s6qfoH30vw74wVI
+    color: "#6d3f42"
+    src: https://music.youtube.com/watch?v=m-bvW4pKT68&list=PLUP28qq2XFUI
   - order: 4
     title: Mist 迷霧
     artist: 煌KIRALI
     duration: "03:30"
-    src: https://open.spotify.com/track/4WbQvjvEqYeossu2nndbIx
+    color: "#811170"
+    src: https://music.youtube.com/watch?v=4Vm46J-BGCc&list=PLUP28qq2XFUI
 socials:
   - id: dc
     order: 1

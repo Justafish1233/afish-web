@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   ArrowRight,
@@ -10,6 +10,16 @@ import {
   Sparkles,
   Star,
 } from 'lucide-react'
+import {
+  motion,
+  MotionConfig,
+  Reorder,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from 'motion/react'
 import { assetUrl } from '../../lib/content'
 import type { BookItem, GameItem, VtuberItem } from '../../lib/content-schema'
 import {
@@ -107,15 +117,133 @@ function ZoneShell({
   )
 }
 
+const SPINE_PALETTES = [
+  'spine-tone-midnight',
+  'spine-tone-frost',
+  'spine-tone-steel',
+  'spine-tone-ocean',
+] as const
+
+const SPINE_WIDTHS = [54, 48, 58, 42, 50, 56, 46] as const
+const SPINE_HEIGHTS = [264, 250, 240, 234, 246, 256, 230] as const
+
+function BookSpineItem({
+  book,
+  index,
+  mouseX,
+  onHover,
+}: {
+  book: BookItem
+  index: number
+  mouseX: MotionValue<number>
+  onHover: (book: BookItem | null) => void
+}) {
+  const spineRef = useRef<HTMLDivElement>(null)
+  const didDragRef = useRef(false)
+  const shouldReduceMotion = useReducedMotion()
+
+  const distance = useTransform(mouseX, (val) => {
+    const bounds = spineRef.current?.getBoundingClientRect()
+    if (!bounds || !Number.isFinite(val)) return 999
+    return val - (bounds.left + bounds.width / 2)
+  })
+
+  const scaleRaw = useTransform(distance, [-78, -36, 0, 36, 78], [1, 1.025, 1.2, 1.025, 1])
+  const yRaw = useTransform(distance, [-78, -36, 0, 36, 78], [0, -3, -24, -3, 0])
+
+  const scale = useSpring(scaleRaw, { mass: 0.1, stiffness: 280, damping: 18 })
+  const y = useSpring(yRaw, { mass: 0.1, stiffness: 280, damping: 18 })
+
+  const toneClass = SPINE_PALETTES[index % SPINE_PALETTES.length]
+  const spineWidth = SPINE_WIDTHS[index % SPINE_WIDTHS.length]
+  const spineHeight = SPINE_HEIGHTS[index % SPINE_HEIGHTS.length]
+
+  return (
+    <Reorder.Item
+      value={book}
+      className="bookshelf-spine-slot"
+      onDragStart={() => {
+        didDragRef.current = true
+      }}
+      onDragEnd={() => {
+        window.setTimeout(() => {
+          didDragRef.current = false
+        }, 90)
+      }}
+      whileDrag={{ scale: 1.08, zIndex: 20 }}
+    >
+      <div ref={spineRef} className="bookshelf-spine-anchor">
+        <motion.div
+          className="bookshelf-spine-motion"
+          style={shouldReduceMotion ? undefined : { scale, y }}
+        >
+          <Link
+            className={`bookshelf-spine ${toneClass}`}
+            to="/interests/reading/$bookId"
+            params={{ bookId: book.id }}
+            draggable={false}
+            onMouseEnter={() => onHover(book)}
+            onMouseLeave={() => onHover(null)}
+            onFocus={() => onHover(book)}
+            onBlur={() => onHover(null)}
+            onClick={(event) => {
+              if (didDragRef.current) {
+                event.preventDefault()
+              }
+            }}
+            style={{ width: `${spineWidth}px`, height: `${spineHeight}px` }}
+            aria-label={`${book.title}${book.author ? ` — ${book.author}` : ''}`}
+          >
+            <span className="bookshelf-spine-crease" aria-hidden="true" />
+            <span className="bookshelf-spine-edge" aria-hidden="true" />
+            <span className="bookshelf-spine-rule" aria-hidden="true" />
+            <span className="bookshelf-spine-main">
+              <span className="bookshelf-spine-title">{book.title}</span>
+              {book.author && (
+                <span className="bookshelf-spine-author">{book.author}</span>
+              )}
+            </span>
+            <span className="bookshelf-spine-colophon" aria-hidden="true">
+              {book.status ? book.status.slice(0, 1) : '讀'}
+            </span>
+          </Link>
+        </motion.div>
+      </div>
+    </Reorder.Item>
+  )
+}
+
 export function BookshelfSection({ books }: { books: BookItem[] }) {
   const [selectedStatus, setSelectedStatus] = useState<string | null>(null)
+  const [orderedBooks, setOrderedBooks] = useState<BookItem[]>(books)
+  const [hoveredBook, setHoveredBook] = useState<BookItem | null>(null)
+  const mouseX = useMotionValue(Infinity)
 
-  const statuses = books
+  useEffect(() => {
+    setOrderedBooks(books)
+  }, [books])
+
+  const statuses = orderedBooks
     .map((book) => book.status)
     .filter((status): status is string => Boolean(status))
   const visibleBooks = selectedStatus
-    ? books.filter((book) => book.status === selectedStatus)
-    : books
+    ? orderedBooks.filter((book) => book.status === selectedStatus)
+    : orderedBooks
+
+  function handleReorder(nextVisible: BookItem[]) {
+    if (!selectedStatus) {
+      setOrderedBooks(nextVisible)
+      return
+    }
+    let cursor = 0
+    setOrderedBooks((prev) =>
+      prev.map((item) =>
+        item.status === selectedStatus ? nextVisible[cursor++] : item,
+      ),
+    )
+  }
+
+  const previewBook = hoveredBook ?? visibleBooks[0] ?? null
 
   return (
     <ZoneShell
@@ -137,7 +265,7 @@ export function BookshelfSection({ books }: { books: BookItem[] }) {
           </p>
         </div>
       ) : (
-        <>
+        <MotionConfig reducedMotion="user">
           <StatusFilterBar
             values={statuses}
             selected={selectedStatus}
@@ -146,58 +274,74 @@ export function BookshelfSection({ books }: { books: BookItem[] }) {
             layoutId="bookshelf-status-filter"
             onSelect={setSelectedStatus}
           />
-          <div className="bookshelf-grid">
-            {visibleBooks.map((book) => (
-              <article key={book.id} className="bookshelf-card">
-                <Link
-                  className="bookshelf-card-link"
-                  to="/interests/reading/$bookId"
-                  params={{ bookId: book.id }}
-                >
-                  {book.cover ? (
-                    <img
-                      className="bookshelf-cover"
-                      src={resolveAssetOrUrl(book.cover)}
-                      alt={`${book.title} 封面`}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <div className="bookshelf-spine-mark" aria-hidden="true">
-                      <BookOpen size={20} />
-                    </div>
-                  )}
-                  <div className="bookshelf-body">
-                    <div className="shelf-meta-row">
-                      {book.status && (
-                        <span className="shelf-badge">{book.status}</span>
-                      )}
-                      {book.category && (
-                        <span className="shelf-tag">{book.category}</span>
-                      )}
-                      {book.quotes.length > 0 && (
-                        <span className="shelf-tag shelf-quote-count">
-                          <Quote size={11} aria-hidden="true" />
-                          {book.quotes.length} 句摘錄
-                        </span>
-                      )}
-                      <RatingDots rating={book.rating} />
-                    </div>
-                    <h3>{book.title}</h3>
-                    {book.author && (
-                      <p className="shelf-submeta">作者：{book.author}</p>
-                    )}
-                    {book.note && <p className="shelf-note">{book.note}</p>}
-                    <span className="bookshelf-card-cta">
-                      閱讀書摘與完整書評{' '}
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </span>
-                  </div>
-                </Link>
-              </article>
-            ))}
+          <div
+            className="bookshelf-shelf-stage"
+            onMouseMove={(event) => mouseX.set(event.clientX)}
+            onMouseLeave={() => {
+              mouseX.set(Infinity)
+              setHoveredBook(null)
+            }}
+          >
+            <Reorder.Group
+              axis="x"
+              values={visibleBooks}
+              onReorder={handleReorder}
+              className={
+                hoveredBook
+                  ? 'bookshelf-dock-rack has-hover'
+                  : 'bookshelf-dock-rack'
+              }
+              aria-label="書櫃書架（可左右拖曳調整順序，點擊書背閱讀書摘）"
+            >
+              {visibleBooks.map((book, index) => (
+                <BookSpineItem
+                  key={book.id}
+                  book={book}
+                  index={index}
+                  mouseX={mouseX}
+                  onHover={setHoveredBook}
+                />
+              ))}
+            </Reorder.Group>
+            <div className="bookshelf-ledge" aria-hidden="true" />
           </div>
-        </>
+
+          {previewBook && (
+            <div className="bookshelf-preview-bar" aria-live="polite">
+              <div className="bookshelf-preview-main">
+                <div className="shelf-meta-row">
+                  {previewBook.status && (
+                    <span className="shelf-badge">{previewBook.status}</span>
+                  )}
+                  {previewBook.category && (
+                    <span className="shelf-tag">{previewBook.category}</span>
+                  )}
+                  {previewBook.quotes.length > 0 && (
+                    <span className="shelf-tag shelf-quote-count">
+                      <Quote size={11} aria-hidden="true" />
+                      {previewBook.quotes.length} 句摘錄
+                    </span>
+                  )}
+                </div>
+                <strong className="bookshelf-preview-title">
+                  {previewBook.title}
+                  {previewBook.author ? ` — ${previewBook.author}` : ''}
+                </strong>
+                {previewBook.note && (
+                  <p className="bookshelf-preview-note">{previewBook.note}</p>
+                )}
+              </div>
+              <Link
+                className="bookshelf-preview-link"
+                to="/interests/reading/$bookId"
+                params={{ bookId: previewBook.id }}
+              >
+                <span>閱讀書摘與完整書評</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          )}
+        </MotionConfig>
       )}
     </ZoneShell>
   )

@@ -1468,8 +1468,201 @@ h3 {
   background: #121212;
 }
 
+.spotify-embed-slot.youtube-embed-slot {
+  height: clamp(200px, 28vw, 320px);
+  background: #0d1016;
+}
+
 .spotify-embed-slot.is-collection {
   height: 352px;
+}
+
+/* ---------- 維持原 Spotify Embed 卡片版面的 YouTube Music 播放器 ---------- */
+
+.yt-embed-card {
+  display: flex;
+  align-items: stretch;
+  gap: 1rem;
+  min-height: 152px;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: #1e2838;
+  transition: background-color 0.45s ease;
+}
+
+.yt-embed-cover {
+  width: 7.25rem;
+  height: 7.25rem;
+  border-radius: 0.55rem;
+  object-fit: cover;
+  flex-shrink: 0;
+  align-self: center;
+  border: 0;
+  background: transparent;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+.yt-embed-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.yt-embed-info {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.yt-embed-title {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yt-embed-artist {
+  color: var(--muted);
+  font-size: 0.84rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yt-embed-save-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+  width: fit-content;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.yt-embed-save-link:hover {
+  color: var(--accent);
+}
+
+.yt-embed-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.yt-embed-remaining {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.yt-spotify-cover-fallback {
+  display: grid;
+  place-items: center;
+}
+
+.yt-spotify-play-btn,
+.sidebar-mini-btn.yt-spotify-play-btn {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  border: 0;
+  background: #f4f6f9;
+  color: #090d14;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.yt-spotify-play-btn:hover,
+.yt-spotify-play-btn:focus-visible,
+.sidebar-mini-btn.yt-spotify-play-btn:hover,
+.sidebar-mini-btn.yt-spotify-play-btn:focus-visible {
+  background: var(--accent);
+  border-color: transparent;
+  color: #090d14;
+}
+
+.yt-spotify-slider-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.yt-spotify-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #f4f6f9 0%,
+    #f4f6f9 var(--progress-pct, 0%),
+    rgba(255, 255, 255, 0.22) var(--progress-pct, 0%),
+    rgba(255, 255, 255, 0.22) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.yt-spotify-slider:hover {
+  background: linear-gradient(
+    to right,
+    var(--accent) 0%,
+    var(--accent) var(--progress-pct, 0%),
+    rgba(255, 255, 255, 0.22) var(--progress-pct, 0%),
+    rgba(255, 255, 255, 0.22) 100%
+  );
+}
+
+.yt-spotify-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.yt-spotify-slider:hover::-webkit-slider-thumb,
+.yt-spotify-slider:focus-visible::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+.yt-spotify-slider::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 0;
+}
+
+@media (max-width: 560px) {
+  .yt-embed-card {
+    flex-direction: column;
+  }
+
+  .yt-embed-cover {
+    width: 5.5rem;
+    height: 5.5rem;
+    align-self: flex-start;
+  }
 }
 
 .spotify-persistent-stage {
@@ -2914,6 +3107,250 @@ h3 {
 .vtuber-name-row h3 {
   font-size: 1.08rem;
   color: var(--text);
+}
+
+/* ---------- 架上書櫃 Spring Dock ---------- */
+
+.bookshelf-shelf-stage {
+  position: relative;
+  padding: 2.25rem 1rem 0;
+  border: 1px solid var(--surface-border);
+  border-radius: 1.1rem 1.1rem 0.5rem 0.5rem;
+  background:
+    linear-gradient(180deg, rgba(16, 20, 28, 0.72) 0%, rgba(10, 13, 18, 0.88) 100%);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.bookshelf-dock-rack {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0 0.75rem;
+  min-height: 288px;
+  width: max-content;
+  min-width: 100%;
+}
+
+.bookshelf-spine-slot {
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+  cursor: grab;
+  user-select: none;
+}
+
+.bookshelf-spine-slot:active {
+  cursor: grabbing;
+}
+
+.bookshelf-spine-anchor {
+  display: flex;
+  align-items: flex-end;
+}
+
+.bookshelf-spine-motion {
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+.bookshelf-spine {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 0.28rem 0.65rem;
+  border-radius: 2px 2px 0 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 0;
+  text-decoration: none;
+  color: #e8dec8;
+  box-shadow:
+    inset 4px 0 8px rgba(255, 255, 255, 0.08),
+    inset -4px 0 10px rgba(0, 0, 0, 0.36),
+    2px 0 8px rgba(0, 0, 0, 0.48);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.bookshelf-dock-rack.has-hover .bookshelf-spine:not(:hover):not(:focus-visible) {
+  opacity: 0.72;
+}
+
+.bookshelf-spine:hover,
+.bookshelf-spine:focus-visible {
+  border-color: rgba(149, 209, 255, 0.88);
+  box-shadow:
+    inset 4px 0 10px rgba(255, 255, 255, 0.16),
+    inset -4px 0 10px rgba(0, 0, 0, 0.36),
+    0 16px 32px rgba(0, 0, 0, 0.65),
+    0 0 20px rgba(149, 209, 255, 0.34);
+}
+
+.bookshelf-spine-crease {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+.bookshelf-spine-edge {
+  position: absolute;
+  top: 1px;
+  bottom: 0;
+  right: 0;
+  width: 3px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.22) 100%
+  );
+  pointer-events: none;
+}
+
+.bookshelf-spine-rule {
+  width: 55%;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.35;
+  flex-shrink: 0;
+}
+
+.bookshelf-spine-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  flex: 1;
+  min-height: 0;
+  padding-block: 0.35rem;
+}
+
+.bookshelf-spine-title {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: var(--serif);
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.25;
+  max-height: 148px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.bookshelf-spine-author {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: 0.66rem;
+  opacity: 0.78;
+  letter-spacing: 0.06em;
+  max-height: 46px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bookshelf-spine-colophon {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 16px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-size: 0.56rem;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.72;
+  flex-shrink: 0;
+}
+
+.spine-tone-midnight {
+  background: linear-gradient(180deg, #212b3b 0%, #161c27 100%);
+  color: #dde9f6;
+}
+
+.spine-tone-frost {
+  background: linear-gradient(180deg, #d7e1ec 0%, #c1cedd 100%);
+  color: #1a2433;
+}
+
+.spine-tone-steel {
+  background: linear-gradient(180deg, #32445d 0%, #233146 100%);
+  color: #e6f0fa;
+}
+
+.spine-tone-ocean {
+  background: linear-gradient(180deg, #4b6e8e 0%, #36526c 100%);
+  color: #eff6fc;
+}
+
+.bookshelf-ledge {
+  height: 14px;
+  margin-inline: -1rem;
+  background: linear-gradient(180deg, #272c36 0%, #14171d 60%, #0b0d11 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65);
+}
+
+.bookshelf-preview-bar {
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 0.9rem;
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+.bookshelf-preview-main {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.bookshelf-preview-title {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+.bookshelf-preview-note {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.bookshelf-preview-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.bookshelf-preview-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
 }
 
 .game-cover {
