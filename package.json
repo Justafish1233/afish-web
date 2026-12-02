@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "node scripts/validate-content.mjs && vite build && node scripts/copy-404.mjs",
+    "build:docs": "node scripts/validate-content.mjs && vite build --base=/afish-web/docs/ --outDir=docs && node scripts/copy-404.mjs docs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },
