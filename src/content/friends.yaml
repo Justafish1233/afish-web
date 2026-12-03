@@ -1,1 +1,15 @@
-[]
+- name: Zhou
+  href: https://zhfju.github.io/personal-resume/
+  description: 開心農場說我菜死了
+  avatar: images/friends/zh.png
+
+- name: wow肯德基爺爺欸
+  href: https://wowkfccc.link
+  description: 大佬別電，群除我佬
+  avatar: https://wowkfccc.link/avatar.jpeg
+
+# 新增友站範例（只要這四個欄位，不需要的話可留空）：
+# - name: 友站名稱
+#   href: https://example.com
+#   description: 一句話介紹
+#   avatar: https://...

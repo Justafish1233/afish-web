@@ -6,7 +6,6 @@ import {
   BookOpen,
   Gamepad2,
   Heart,
-  Quote,
   Sparkles,
   Star,
 } from 'lucide-react'
@@ -313,15 +312,11 @@ export function BookshelfSection({ books }: { books: BookItem[] }) {
                   {previewBook.status && (
                     <span className="shelf-badge">{previewBook.status}</span>
                   )}
-                  {previewBook.category && (
-                    <span className="shelf-tag">{previewBook.category}</span>
-                  )}
-                  {previewBook.quotes.length > 0 && (
-                    <span className="shelf-tag shelf-quote-count">
-                      <Quote size={11} aria-hidden="true" />
-                      {previewBook.quotes.length} 句摘錄
+                  {previewBook.category.map((cat) => (
+                    <span key={cat} className="shelf-tag">
+                      {cat}
                     </span>
-                  )}
+                  ))}
                 </div>
                 <strong className="bookshelf-preview-title">
                   {previewBook.title}
@@ -348,13 +343,13 @@ export function BookshelfSection({ books }: { books: BookItem[] }) {
 }
 
 export function GameLibrarySection({ games }: { games: GameItem[] }) {
-  const [selectedStatus, setSelectedStatus] = useState<string | null>(null)
+  const [selectedGenre, setSelectedGenre] = useState<string | null>(null)
 
-  const statuses = games
-    .map((game) => game.status)
-    .filter((status): status is string => Boolean(status))
-  const visibleGames = selectedStatus
-    ? games.filter((game) => game.status === selectedStatus)
+  const genres = games
+    .map((game) => game.genre)
+    .filter((genre): genre is string => Boolean(genre))
+  const visibleGames = selectedGenre
+    ? games.filter((game) => game.genre === selectedGenre)
     : games
 
   return (
@@ -376,12 +371,12 @@ export function GameLibrarySection({ games }: { games: GameItem[] }) {
       ) : (
         <>
           <StatusFilterBar
-            values={statuses}
-            selected={selectedStatus}
+            values={genres}
+            selected={selectedGenre}
             totalCount={games.length}
-            label="依遊玩狀態篩選遊戲庫"
-            layoutId="gamelibrary-status-filter"
-            onSelect={setSelectedStatus}
+            label="依遊戲類型篩選遊戲庫"
+            layoutId="gamelibrary-genre-filter"
+            onSelect={setSelectedGenre}
           />
           <div className="game-library-grid">
             {visibleGames.map((game) => (
@@ -397,40 +392,58 @@ export function GameLibrarySection({ games }: { games: GameItem[] }) {
                 )}
                 <div className="game-card-body">
                   <div className="shelf-meta-row">
+                    {game.genre && (
+                      <span className="shelf-badge">{game.genre}</span>
+                    )}
                     {game.status && (
-                      <span className="shelf-badge">{game.status}</span>
+                      <span className="shelf-tag">{game.status}</span>
                     )}
                     {game.platform && (
                       <span className="shelf-tag">{game.platform}</span>
                     )}
-                    {game.genre && (
-                      <span className="shelf-tag">{game.genre}</span>
-                    )}
                   </div>
                   <div className="game-title-row">
-                    <h3>{game.title}</h3>
+                    <h3>
+                      <Link
+                        className="game-title-link"
+                        to="/interests/games/$gameId"
+                        params={{ gameId: game.id }}
+                      >
+                        {game.title}
+                      </Link>
+                    </h3>
                     <RatingDots rating={game.rating} />
                   </div>
                   {game.note && <p className="shelf-note">{game.note}</p>}
-                  {game.link && (
-                    <a
-                      className="shelf-link"
-                      href={game.link.href}
-                      target={
-                        /^https?:\/\//i.test(game.link.href)
-                          ? '_blank'
-                          : undefined
-                      }
-                      rel={
-                        /^https?:\/\//i.test(game.link.href)
-                          ? 'noreferrer'
-                          : undefined
-                      }
+                  <div className="game-card-actions">
+                    <Link
+                      className="bookshelf-preview-link"
+                      to="/interests/games/$gameId"
+                      params={{ gameId: game.id }}
                     >
-                      {game.link.label}
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
-                  )}
+                      <span>查看台詞與心得</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
+                    {game.link && (
+                      <a
+                        className="shelf-link"
+                        href={game.link.href}
+                        target={
+                          /^https?:\/\//i.test(game.link.href)
+                            ? '_blank'
+                            : undefined
+                        }
+                        rel={
+                          /^https?:\/\//i.test(game.link.href)
+                            ? 'noreferrer'
+                            : undefined
+                        }
+                      >
+                        {game.link.label}
+                        <ArrowUpRight size={14} aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
                 </div>
               </article>
             ))}

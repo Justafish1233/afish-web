@@ -67,7 +67,11 @@ function BookDetailPage() {
         <div className="book-detail-meta">
           <div className="shelf-meta-row">
             {book.status && <span className="shelf-badge">{book.status}</span>}
-            {book.category && <span className="shelf-tag">{book.category}</span>}
+            {book.category.map((cat) => (
+              <span key={cat} className="shelf-tag">
+                {cat}
+              </span>
+            ))}
             {book.rating && (
               <span
                 className="shelf-rating"

@@ -8,7 +8,7 @@ tags:
   - 心得
 ---
 
-> 這個網站能架設成功要特別感謝[@wow肯德基爺爺](https://charlene-hsu.github.io/zh-TW/)、[@zh](https://zh-web.onrender.com/#home)跟zh贊助的antigravity(直接把我拉進家庭方案的爸)感謝他們的熱心跟耐心，一直陪我做到快3點。最後還要感謝願意認真學習做網頁的我自己。
+> 這個網站能架設成功要特別感謝[@wow肯德基爺爺](https://wowkfccc.link/)、[@zh](https://zh-web.onrender.com/#home)跟zh贊助的antigravity(直接把我拉進家庭方案的爸)感謝他們的熱心跟耐心，一直陪我做到快3點。最後還要感謝願意認真學習做網頁的我自己。
 
 ## 好耶!我也有個網了!
 
