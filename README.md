@@ -43,3 +43,10 @@ pnpm dev
 ## revert
 
 我在這次作業中用revert回復側邊攔波浪，因為效果後來跟改的幾版效果我覺得都沒有第一版的好
+
+## pull request
+
+ver backround與ver2 backround比較  
+ver backround畫面比較集中在中間  
+ver2 backround畫面橫向拓展至兩邊  
+最後選擇ver2 backround比較不會有畫面擁擠與浪費空間的感覺
