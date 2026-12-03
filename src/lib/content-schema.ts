@@ -173,6 +173,15 @@ function ensureUniqueIds<T extends { id: string }>(
   })
 }
 
+const skillEntrySchema = z.union([
+  text,
+  z.object({
+    category: text,
+    items: z.array(text).min(1, '技能項目至少需要一筆'),
+    order: orderField,
+  }),
+])
+
 export const experienceSchema = z.object({
   work: z
     .array(experienceEntrySchema)
@@ -191,17 +200,15 @@ export const experienceSchema = z.object({
     .default([])
     .superRefine((items, ctx) => ensureUniqueIds(items, ctx, '比賽')),
   skills: z
-    .array(
-      z.object({
-        category: text,
-        items: z.array(text).min(1, '技能項目至少需要一筆'),
-        order: orderField,
-      }),
+    .preprocess(
+      (value) => (value === null ? [] : value),
+      z.array(skillEntrySchema),
     )
     .default([])
     .superRefine((items, ctx) => {
       const categories = new Set<string>()
       items.forEach((item, index) => {
+        if (typeof item === 'string') return
         if (categories.has(item.category)) {
           ctx.addIssue({
             code: 'custom',

@@ -110,10 +110,12 @@ export const experience: ExperienceData = {
   education: sortExperienceEntries(rawExperience.education),
   clubs: sortExperienceEntries(rawExperience.clubs),
   competitions: sortExperienceEntries(rawExperience.competitions),
-  skills: [...rawExperience.skills].sort(
-    (a, b) =>
-      compareOrder(a.order, b.order) || a.category.localeCompare(b.category),
-  ),
+  skills: [...rawExperience.skills].sort((a, b) => {
+    if (typeof a === 'string' || typeof b === 'string') return 0
+    return (
+      compareOrder(a.order, b.order) || a.category.localeCompare(b.category)
+    )
+  }),
 }
 
 function sortByOrderAndId<T extends { id: string; order?: number }>(
@@ -266,7 +268,9 @@ export const totalSiteWords: number = (() => {
       entry.description,
       ...entry.details.map((d) => (typeof d === 'string' ? d : d.text)),
     ]),
-    ...experience.skills.flatMap((skill) => [skill.category, ...skill.items]),
+    ...experience.skills.flatMap((skill) =>
+      typeof skill === 'string' ? [skill] : [skill.category, ...skill.items],
+    ),
     ...interests.flatMap((item) => [
       item.title,
       item.description,

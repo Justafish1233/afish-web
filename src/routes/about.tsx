@@ -17,6 +17,14 @@ export const Route = createFileRoute('/about')({
 })
 
 function AboutPage() {
+  const flatSkills = experience.skills.filter(
+    (skill): skill is string => typeof skill === 'string',
+  )
+  const groupedSkills = experience.skills.filter(
+    (skill): skill is Exclude<typeof skill, string> =>
+      typeof skill !== 'string',
+  )
+
   return (
     <div className="content-page about-page">
       <PageHeading enTitle="about" title="關於我" />
@@ -34,14 +42,23 @@ function AboutPage() {
       {experience.skills.length > 0 && (
         <section className="content-section">
           <h2>技能</h2>
-          <dl className="skill-list">
-            {experience.skills.map((skill) => (
-              <div key={skill.category}>
-                <dt>{skill.category}</dt>
-                <dd>{skill.items.join('、')}</dd>
-              </div>
-            ))}
-          </dl>
+          {flatSkills.length > 0 && (
+            <ul className="tag-list" aria-label="技能列表">
+              {flatSkills.map((skill) => (
+                <li key={skill}>{skill}</li>
+              ))}
+            </ul>
+          )}
+          {groupedSkills.length > 0 && (
+            <dl className="skill-list">
+              {groupedSkills.map((skill) => (
+                <div key={skill.category}>
+                  <dt>{skill.category}</dt>
+                  <dd>{skill.items.join('、')}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </section>
       )}
     </div>

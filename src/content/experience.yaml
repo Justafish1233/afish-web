@@ -61,4 +61,7 @@ work:
     title: 藏壽司外場
 
 
-skills: []
+skills: 
+  - java
+  - supabase(學習中)
+  - python
