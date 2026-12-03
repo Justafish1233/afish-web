@@ -201,6 +201,11 @@ export function getBook(bookId: string) {
   return reading?.bookshelf.find((book) => book.id === bookId)
 }
 
+export function getGame(gameId: string) {
+  const games = getInterest('games')
+  return games?.gameLibrary.find((game) => game.id === gameId)
+}
+
 export function assetUrl(path: string): string {
   return `${import.meta.env.BASE_URL}${path.replace(/^\.\//, '').replace(/^\//, '')}`
 }
@@ -270,7 +275,7 @@ export const totalSiteWords: number = (() => {
       ...item.bookshelf.flatMap((book) => [
         book.title,
         book.author,
-        book.category,
+        ...book.category,
         book.status,
         book.note,
         ...book.quotes.flatMap((q) =>
@@ -284,6 +289,10 @@ export const totalSiteWords: number = (() => {
         game.genre,
         game.status,
         game.note,
+        ...game.quotes.flatMap((q) =>
+          typeof q === 'string' ? [q] : [q.text, q.note],
+        ),
+        ...(Array.isArray(game.review) ? game.review : [game.review]),
       ]),
       ...item.vtubers.flatMap((vtuber) => [
         vtuber.name,

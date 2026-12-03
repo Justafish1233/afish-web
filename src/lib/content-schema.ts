@@ -242,9 +242,9 @@ const bookshelfItemSchema = z.object({
     ])
     .nullable()
     .optional()
-    .transform((val) => {
-      if (!val) return undefined
-      return Array.isArray(val) ? val.join(' / ') : val
+    .transform((val): string[] => {
+      if (!val) return []
+      return Array.isArray(val) ? val : [val]
     }),
   status: z.string().trim().min(1).optional(),
   rating: ratingField,
@@ -256,18 +256,31 @@ const bookshelfItemSchema = z.object({
   order: orderField,
 })
 
-const gameLibraryItemSchema = z.object({
-  id: labelOrNumberText,
-  title: labelOrNumberText,
-  platform: z.string().trim().min(1).optional(),
-  genre: z.string().trim().min(1).optional(),
-  status: z.string().trim().min(1).optional(),
-  rating: ratingField,
-  cover: z.string().trim().min(1).optional(),
-  note: z.string().trim().min(1).optional(),
-  link: linkSchema.optional(),
-  order: orderField,
-})
+const gameLibraryItemSchema = z.preprocess(
+  (value) => {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const record = value as Record<string, unknown>
+      if (record.genre === undefined && record.gener !== undefined) {
+        return { ...record, genre: record.gener }
+      }
+    }
+    return value
+  },
+  z.object({
+    id: labelOrNumberText,
+    title: labelOrNumberText,
+    platform: z.string().trim().min(1).optional(),
+    genre: z.string().trim().min(1).optional(),
+    status: z.string().trim().min(1).optional(),
+    rating: ratingField,
+    cover: z.string().trim().min(1).optional(),
+    note: z.string().trim().min(1).optional(),
+    quotes: z.array(bookQuoteSchema).default([]),
+    review: z.union([text, z.array(text).min(1)]).optional(),
+    link: linkSchema.optional(),
+    order: orderField,
+  }),
+)
 
 const vtuberItemSchema = z.object({
   id: text,
@@ -319,20 +332,33 @@ export const interestsSchema = z
     })
   })
 
+const optionalText = z.preprocess(
+  (value) =>
+    value === null || (typeof value === 'string' && value.trim() === '')
+      ? undefined
+      : value,
+  z.string().trim().min(1).optional(),
+)
+
 export const friendsSchema = z
-  .array(
-    z.object({
-      id: text,
-      name: text,
-      description: z.string().trim().min(1).optional(),
-      avatar: z.string().trim().min(1).optional(),
-      links: z.array(linkSchema).default([]),
-      order: orderField,
-    }),
+  .preprocess(
+    (value) => (value === null ? [] : value),
+    z.array(
+      z.object({
+        id: optionalText,
+        name: text,
+        href: optionalText,
+        description: optionalText,
+        avatar: optionalText,
+        links: z.array(linkSchema).default([]),
+        order: orderField,
+      }),
+    ),
   )
   .superRefine((items, ctx) => {
     const ids = new Set<string>()
     items.forEach((item, index) => {
+      if (!item.id) return
       if (ids.has(item.id)) {
         ctx.addIssue({
           code: 'custom',
@@ -343,6 +369,19 @@ export const friendsSchema = z
       ids.add(item.id)
     })
   })
+  .transform((items) =>
+    items.map((item, index) => {
+      const links =
+        item.href && !item.links.some((link) => link.href === item.href)
+          ? [{ label: item.name, href: item.href, icon: 'globe' }, ...item.links]
+          : item.links
+      return {
+        ...item,
+        id: item.id ?? `friend-${String(index + 1).padStart(4, '0')}`,
+        links,
+      }
+    }),
+  )
 
 export const articleFrontmatterSchema = z
   .object({

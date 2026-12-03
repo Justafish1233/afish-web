@@ -17,6 +17,7 @@ import { Route as ArticlesIndexRouteImport } from './routes/articles/index'
 import { Route as ArticlesSlugRouteImport } from './routes/articles/$slug'
 import { Route as InterestsIndexRouteImport } from './routes/interests/index'
 import { Route as InterestsSlugRouteImport } from './routes/interests/$slug'
+import { Route as InterestsGamesGameIdRouteImport } from './routes/interests/games/$gameId'
 import { Route as InterestsReadingBookIdRouteImport } from './routes/interests/reading/$bookId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -59,6 +60,11 @@ const InterestsSlugRoute = InterestsSlugRouteImport.update({
   path: '/interests/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InterestsGamesGameIdRoute = InterestsGamesGameIdRouteImport.update({
+  id: '/interests/games/$gameId',
+  path: '/interests/games/$gameId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InterestsReadingBookIdRoute = InterestsReadingBookIdRouteImport.update({
   id: '/interests/reading/$bookId',
   path: '/interests/reading/$bookId',
@@ -74,6 +80,7 @@ export interface FileRoutesByFullPath {
   '/interests/$slug': typeof InterestsSlugRoute
   '/articles/': typeof ArticlesIndexRoute
   '/interests/': typeof InterestsIndexRoute
+  '/interests/games/$gameId': typeof InterestsGamesGameIdRoute
   '/interests/reading/$bookId': typeof InterestsReadingBookIdRoute
 }
 export interface FileRoutesByTo {
@@ -85,6 +92,7 @@ export interface FileRoutesByTo {
   '/interests/$slug': typeof InterestsSlugRoute
   '/articles': typeof ArticlesIndexRoute
   '/interests': typeof InterestsIndexRoute
+  '/interests/games/$gameId': typeof InterestsGamesGameIdRoute
   '/interests/reading/$bookId': typeof InterestsReadingBookIdRoute
 }
 export interface FileRoutesById {
@@ -97,6 +105,7 @@ export interface FileRoutesById {
   '/interests/$slug': typeof InterestsSlugRoute
   '/articles/': typeof ArticlesIndexRoute
   '/interests/': typeof InterestsIndexRoute
+  '/interests/games/$gameId': typeof InterestsGamesGameIdRoute
   '/interests/reading/$bookId': typeof InterestsReadingBookIdRoute
 }
 export interface FileRouteTypes {
@@ -110,6 +119,7 @@ export interface FileRouteTypes {
     | '/interests/$slug'
     | '/articles/'
     | '/interests/'
+    | '/interests/games/$gameId'
     | '/interests/reading/$bookId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -121,6 +131,7 @@ export interface FileRouteTypes {
     | '/interests/$slug'
     | '/articles'
     | '/interests'
+    | '/interests/games/$gameId'
     | '/interests/reading/$bookId'
   id:
     | '__root__'
@@ -132,6 +143,7 @@ export interface FileRouteTypes {
     | '/interests/$slug'
     | '/articles/'
     | '/interests/'
+    | '/interests/games/$gameId'
     | '/interests/reading/$bookId'
   fileRoutesById: FileRoutesById
 }
@@ -144,6 +156,7 @@ export interface RootRouteChildren {
   InterestsSlugRoute: typeof InterestsSlugRoute
   ArticlesIndexRoute: typeof ArticlesIndexRoute
   InterestsIndexRoute: typeof InterestsIndexRoute
+  InterestsGamesGameIdRoute: typeof InterestsGamesGameIdRoute
   InterestsReadingBookIdRoute: typeof InterestsReadingBookIdRoute
 }
 
@@ -205,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InterestsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/interests/games/$gameId': {
+      id: '/interests/games/$gameId'
+      path: '/interests/games/$gameId'
+      fullPath: '/interests/games/$gameId'
+      preLoaderRoute: typeof InterestsGamesGameIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/interests/reading/$bookId': {
       id: '/interests/reading/$bookId'
       path: '/interests/reading/$bookId'
@@ -224,6 +244,7 @@ const rootRouteChildren: RootRouteChildren = {
   InterestsSlugRoute: InterestsSlugRoute,
   ArticlesIndexRoute: ArticlesIndexRoute,
   InterestsIndexRoute: InterestsIndexRoute,
+  InterestsGamesGameIdRoute: InterestsGamesGameIdRoute,
   InterestsReadingBookIdRoute: InterestsReadingBookIdRoute,
 }
 export const routeTree = rootRouteImport
