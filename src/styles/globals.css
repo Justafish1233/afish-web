@@ -2411,15 +2411,17 @@ h3 {
 }
 
 .markdown-content {
-  font-size: 1rem;
-  line-height: 1.95;
+  font-size: 1.06rem;
+  line-height: 2.1;
+  letter-spacing: 0.025em;
 }
 
 .markdown-content h1,
 .markdown-content h2,
 .markdown-content h3 {
   font-family: var(--serif);
-  margin: 2.5rem 0 0.8rem;
+  letter-spacing: 0.03em;
+  margin: 2.4rem 0 0.9rem;
 }
 
 .markdown-content > h1:first-child,
@@ -2432,9 +2434,8 @@ h3 {
   font-size: 1.75rem;
   font-weight: 700;
   line-height: 1.35;
-  letter-spacing: 0.03em;
   color: var(--accent);
-  margin: 2.75rem 0 1rem;
+  margin: 2.75rem 0 1.15rem;
   padding-bottom: 0.45rem;
   border-bottom: 1px solid var(--line);
 }
@@ -2448,7 +2449,7 @@ h3 {
 }
 
 .markdown-content p {
-  margin: 0 0 1.1rem;
+  margin: 0 0 1.45rem;
   max-width: 38em;
 }
 
@@ -2459,7 +2460,7 @@ h3 {
 .markdown-content ul,
 .markdown-content ol {
   padding-left: 1.4rem;
-  margin: 0 0 1.1rem;
+  margin: 0 0 1.45rem;
   max-width: 38em;
 }
 
@@ -2476,7 +2477,7 @@ h3 {
 }
 
 .markdown-content li {
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.5rem;
 }
 
 .markdown-content li::marker {
@@ -3486,9 +3487,12 @@ h3 {
 }
 
 .game-cover {
+  display: block;
   width: 100%;
-  height: 9.5rem;
-  object-fit: cover;
+  height: auto;
+  max-height: 18rem;
+  object-fit: contain;
+  background: rgba(8, 12, 20, 0.45);
   border-radius: 0.65rem;
   margin-bottom: 0.85rem;
   border: 1px solid var(--surface-border);
@@ -3642,6 +3646,18 @@ h3 {
   border: 1px solid var(--surface-border);
 }
 
+.game-detail-cover {
+  display: block;
+  width: min(14rem, 100%);
+  height: auto;
+  max-height: 11rem;
+  border-radius: 0.65rem;
+  object-fit: contain;
+  flex-shrink: 0;
+  border: 1px solid var(--surface-border);
+  background: rgba(8, 12, 20, 0.45);
+}
+
 .book-detail-spine {
   display: grid;
   place-items: center;
@@ -3727,10 +3743,10 @@ h3 {
 }
 
 .book-review-card {
-  padding: 1.4rem 1.6rem;
+  padding: 1.75rem 2rem;
   border: 1px solid var(--surface-border);
   border-radius: 1rem;
-  background: var(--surface);
+  background: rgba(16, 20, 28, 0.72);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 }

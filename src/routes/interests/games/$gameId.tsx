@@ -61,7 +61,7 @@ function GameDetailPage() {
       <header className="book-detail-hero">
         {game.cover ? (
           <img
-            className="book-detail-cover"
+            className="game-detail-cover"
             src={resolveCover(game.cover)}
             alt={`${game.title} 封面`}
           />
