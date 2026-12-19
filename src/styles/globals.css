@@ -3746,7 +3746,7 @@ h3 {
   padding: 1.75rem 2rem;
   border: 1px solid var(--surface-border);
   border-radius: 1rem;
-  background: rgba(16, 20, 28, 0.72);
+  background: var(--surface);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 }
