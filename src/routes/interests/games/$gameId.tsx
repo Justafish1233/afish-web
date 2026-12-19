@@ -73,7 +73,11 @@ function GameDetailPage() {
 
         <div className="book-detail-meta">
           <div className="shelf-meta-row">
-            {game.genre && <span className="shelf-badge">{game.genre}</span>}
+            {game.genre.map((g) => (
+              <span key={g} className="shelf-badge">
+                {g}
+              </span>
+            ))}
             {game.status && <span className="shelf-tag">{game.status}</span>}
             {game.platform && (
               <span className="shelf-tag">{game.platform}</span>

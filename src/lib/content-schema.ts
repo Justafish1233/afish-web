@@ -223,40 +223,52 @@ export const experienceSchema = z.object({
 
 const ratingField = z.number().int().min(1).max(5).optional()
 
+const optionalText = z.preprocess(
+  (value) =>
+    value === null || (typeof value === 'string' && value.trim() === '')
+      ? undefined
+      : value,
+  z.string().trim().min(1).optional(),
+)
+
+const tagListField = z
+  .preprocess(
+    (value) => {
+      if (value === null || value === undefined) return []
+      if (typeof value === 'string') {
+        const trimmed = value.trim()
+        return trimmed ? [trimmed] : []
+      }
+      if (Array.isArray(value)) {
+        return value.filter(
+          (item) => typeof item !== 'string' || item.trim() !== '',
+        )
+      }
+      return value
+    },
+    z.array(z.string().trim().min(1)),
+  )
+  .transform((items) => Array.from(new Set(items)))
+  .default([])
+
 const bookQuoteSchema = z.union([
   text,
   z.object({
     text,
     page: labelOrNumberText.optional(),
-    note: z.string().trim().min(1).optional(),
+    note: optionalText,
   }),
 ])
 
 const bookshelfItemSchema = z.object({
   id: labelOrNumberText,
   title: labelOrNumberText,
-  author: z
-    .string()
-    .trim()
-    .min(1)
-    .nullable()
-    .optional()
-    .transform((val) => val ?? undefined),
-  category: z
-    .union([
-      z.string().trim().min(1),
-      z.array(z.string().trim().min(1)).min(1),
-    ])
-    .nullable()
-    .optional()
-    .transform((val): string[] => {
-      if (!val) return []
-      return Array.isArray(val) ? val : [val]
-    }),
-  status: z.string().trim().min(1).optional(),
+  author: optionalText,
+  category: tagListField,
+  status: optionalText,
   rating: ratingField,
-  cover: z.string().trim().min(1).optional(),
-  note: z.string().trim().min(1).optional(),
+  cover: optionalText,
+  note: optionalText,
   quotes: z.array(bookQuoteSchema).default([]),
   review: z.union([text, z.array(text).min(1)]).optional(),
   link: linkSchema.optional(),
@@ -276,12 +288,12 @@ const gameLibraryItemSchema = z.preprocess(
   z.object({
     id: labelOrNumberText,
     title: labelOrNumberText,
-    platform: z.string().trim().min(1).optional(),
-    genre: z.string().trim().min(1).optional(),
-    status: z.string().trim().min(1).optional(),
+    platform: optionalText,
+    genre: tagListField,
+    status: optionalText,
     rating: ratingField,
-    cover: z.string().trim().min(1).optional(),
-    note: z.string().trim().min(1).optional(),
+    cover: optionalText,
+    note: optionalText,
     quotes: z.array(bookQuoteSchema).default([]),
     review: z.union([text, z.array(text).min(1)]).optional(),
     link: linkSchema.optional(),
@@ -338,14 +350,6 @@ export const interestsSchema = z
       ids.add(item.id)
     })
   })
-
-const optionalText = z.preprocess(
-  (value) =>
-    value === null || (typeof value === 'string' && value.trim() === '')
-      ? undefined
-      : value,
-  z.string().trim().min(1).optional(),
-)
 
 export const friendsSchema = z
   .preprocess(

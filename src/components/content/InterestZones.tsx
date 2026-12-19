@@ -345,11 +345,9 @@ export function BookshelfSection({ books }: { books: BookItem[] }) {
 export function GameLibrarySection({ games }: { games: GameItem[] }) {
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null)
 
-  const genres = games
-    .map((game) => game.genre)
-    .filter((genre): genre is string => Boolean(genre))
+  const genres = games.flatMap((game) => game.genre)
   const visibleGames = selectedGenre
-    ? games.filter((game) => game.genre === selectedGenre)
+    ? games.filter((game) => game.genre.includes(selectedGenre))
     : games
 
   return (
@@ -392,9 +390,11 @@ export function GameLibrarySection({ games }: { games: GameItem[] }) {
                 )}
                 <div className="game-card-body">
                   <div className="shelf-meta-row">
-                    {game.genre && (
-                      <span className="shelf-badge">{game.genre}</span>
-                    )}
+                    {game.genre.map((g) => (
+                      <span key={g} className="shelf-badge">
+                        {g}
+                      </span>
+                    ))}
                     {game.status && (
                       <span className="shelf-tag">{game.status}</span>
                     )}

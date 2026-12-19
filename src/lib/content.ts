@@ -290,7 +290,7 @@ export const totalSiteWords: number = (() => {
       ...item.gameLibrary.flatMap((game) => [
         game.title,
         game.platform,
-        game.genre,
+        ...game.genre,
         game.status,
         game.note,
         ...game.quotes.flatMap((q) =>
