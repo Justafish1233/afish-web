@@ -68,9 +68,7 @@ gameLibrary:
     - 視覺小說
     - 輕度rogue
     id: annihilated
-    note: ""
     order: 3
-    platform: ""
     cover: images/interest/大團圓結局.png
     quotes:
       - |-
@@ -103,7 +101,6 @@ gameLibrary:
       小時候總是希望幻想自己能成為什麼大人物，但長大了最喜歡的反而是小人物的平凡。沒有大喊什麼羈絆、友誼的熱血，卻只是在最經典的故事框架中，做出讓人最意想不到的反轉。  
       ![san值高的可愛士兵](images/interest/士兵.png)
 
-    status: ""
     title: 勇者小隊全滅了
 
 # 遊戲庫新增範例：
