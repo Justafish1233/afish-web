@@ -132,7 +132,7 @@ bookshelf:
 #     category: 輕小說
 #     status: 已讀完 # 可填：在讀 / 已讀完 / 想讀 / 重刷中
 #     rating: 5 # 1~5
-#     cover: images/interests/reading/example.jpg # 選填
+#     cover: images/interest/reading/example.jpg # 選填
 #     note: 一句話短評（顯示於書櫃卡片）
 #     quotes:
 #       - "直接寫一句書中摘錄"

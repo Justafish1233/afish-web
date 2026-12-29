@@ -33,11 +33,6 @@ const icons = {
   link: LinkIcon,
 } as const
 
-function resolveAvatar(avatar: string): string {
-  if (/^(https?:|data:|blob:)/i.test(avatar)) return avatar
-  return assetUrl(avatar)
-}
-
 function FriendsPage() {
   return (
     <div className="content-page friends-page">
@@ -63,7 +58,7 @@ function FriendsPage() {
               {friend.avatar ? (
                 <img
                   className="friend-avatar"
-                  src={resolveAvatar(friend.avatar)}
+                  src={assetUrl(friend.avatar)}
                   alt={`${friend.name} 的頭像`}
                   loading="lazy"
                 />

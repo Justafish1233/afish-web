@@ -3,7 +3,7 @@ order: 2
 title: 遊戲
 description: 只要是劇情好的都感興趣，歡迎找我玩多人遊戲
 gameLibrary:
-  - cover: images/interest/災厄龍與謊言公主.jpg
+  - cover: images/interest/games/災厄龍與謊言公主.jpg
     genre: 國產乙遊
     id: drange&prince
     order: 1
@@ -56,7 +56,7 @@ gameLibrary:
       我認為《艾迪·芬奇的回憶》是人類一角的縮影，這遊戲真正想要激發玩家思考的，不只有兇手的身份，更是死亡背後的歷史。而歷史，就是時間死亡的屍體，他們是互相共存的。但這款遊戲所探討的，又不只是歷史。解除詛咒的方法，我想其實遊戲也告訴了我們。
       在最後的最後，從黑暗中爬向光明的，是經過所有時代創傷後那象徵性的結局-一位不姓芬奇的孩子，一個代表未來的孩子，闔上了家族最後的子嗣-艾迪·芬奇所遺留的筆記本，在知曉了所有逝去的時代與悲劇的故事後，手上拿著艾迪開頭所拿著的花站在家人墓前，面向一棟廢棄的房屋以及一個嶄新的日出與家族的歷史和解。
     title: What remains of Edith Finch
-  - cover: images/interest/大團圓結局.png
+  - cover: images/interest/games/大團圓結局.png
     genre:
       - 視覺小說
       - 輕度rogue
@@ -112,7 +112,7 @@ gameLibrary:
       同樣是喜歡上士兵，同樣是選擇將所愛之人置於世界之前，魔法師卻打出了與僧侶截然不同的HE。僧侶不顧他人的執著終究只會把人推入深淵。（拍拍可憐的僧侶
 
       沒有大喊什麼羈絆、友誼的熱血，卻只是在最經典的故事框架中，做出讓人最意想不到的反轉。  
-      ![san值高的可愛士兵](images/interest/士兵.png)
+      ![san值高的可愛士兵](images/interest/games/士兵.png)
     title: 勇者小隊全滅了
 
 # 遊戲庫新增範例：
@@ -124,7 +124,7 @@ gameLibrary:
 #     genre: 劇情向
 #     status: 已通關 # 可填：遊玩中 / 已通關 / 常駐多人 / 待玩
 #     rating: 5 # 1~5
-#     cover: images/interests/games/example.jpg # 選填
+#     cover: images/interest/games/example.jpg # 選填
 #     note: 一句話短評或推坑亮點
 #     quotes:
 #       - "直接寫一句遊戲台詞或經典名言"

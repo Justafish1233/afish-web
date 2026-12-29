@@ -23,10 +23,6 @@ export const Route = createFileRoute('/interests/reading/$bookId')({
   component: BookDetailPage,
 })
 
-function resolveCover(src: string): string {
-  return /^(https?:|data:|blob:)/i.test(src) ? src : assetUrl(src)
-}
-
 function BookDetailPage() {
   const book = Route.useLoaderData()
   const books = getInterest('reading')?.bookshelf ?? []
@@ -55,7 +51,7 @@ function BookDetailPage() {
         {book.cover ? (
           <img
             className="book-detail-cover"
-            src={resolveCover(book.cover)}
+            src={assetUrl(book.cover)}
             alt={`${book.title} 封面`}
           />
         ) : (

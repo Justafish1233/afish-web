@@ -30,10 +30,6 @@ export const Route = createFileRoute('/interests/games/$gameId')({
   component: GameDetailPage,
 })
 
-function resolveCover(src: string): string {
-  return /^(https?:|data:|blob:)/i.test(src) ? src : assetUrl(src)
-}
-
 function GameDetailPage() {
   const game = Route.useLoaderData()
   const games = getInterest('games')?.gameLibrary ?? []
@@ -62,7 +58,7 @@ function GameDetailPage() {
         {game.cover ? (
           <img
             className="game-detail-cover"
-            src={resolveCover(game.cover)}
+            src={assetUrl(game.cover)}
             alt={`${game.title} 封面`}
           />
         ) : (

@@ -39,15 +39,15 @@ linepay-capture監聽LIne的通知，抓取LINE內建錢包與台灣獨立Line p
 - 一行打完品項+金額可以自訂判定tag
 - 根據你的預算、消費紀錄、總財產跟願望清單提醒你你快窮死了
 
-![首頁|100%](images/articles/article/articles/muse/記帳首頁.png)
-![記一筆|100%](images/articles/article/articles/muse/記一筆.png)
+![首頁|100%](images/article/muse/記帳首頁.png)
+![記一筆|100%](images/article/muse/記一筆.png)
 
 # 晨間日報
 這功能十分意外的很實用。每天早上7:30自動更新空間，同時在副聊天室傳送文字版。不管是點進空間還是在通勤路上點進Muse的文字通知，一天所需要的資訊全都在這頁快速瀏覽。  
 內容包含:  
 > ## 天氣  
 抓取中央氣象局新北市新莊區的最低溫~最高溫、降雨率、目前是否在下雨(決定我今天要騎腳踏車上學還是提早坐公車)，也有醒目的【帶傘】提醒。為防止我早上腦子沒在轉，不顧外面風霜雪月隨便抓一件衣服就套上然後把自己凍成冰附魔鹹魚大劍，我還加了衣物推薦owob
-![天氣](images/articles/article/articles/muse/天氣.png)
+![天氣](images/article/muse/天氣.png)
 
 > ## 輔大活動  
 主要資訊來源分為:IG帳號+[輔大全校電子公告](https://www.net.fju.edu.tw/main/04v2/s_news_list.php)。  
@@ -61,11 +61,11 @@ IG帳號主要抓的是學校的大型活動、社團活動(成發、表演、�
 
 > ## 藏壽司的狗
 連結藏壽司公告系統，不用每天登入網頁看班表，早上看晨間日報就可以順便看今天有沒有班、新公告
-![葬壽司的狗](images/articles/article/articles/muse/葬壽司的狗.png)
+![葬壽司的狗](images/article/muse/葬壽司的狗.png)
 
 > ## 0050
 昨日開盤價格|今日開盤價格|最近是上升還是下降，搭配近30日走勢圖視覺化你股票跌得有多綠
-![0050](images/articles/article/articles/muse/0050.png)
+![0050](images/article/muse/0050.png)
 
 # afish-web 手機端Muse操作者頁面
 >　em....其實我個網還沒做後台操作端...(2026/12/29)之後一定會補上的! 
@@ -81,8 +81,8 @@ IG帳號主要抓的是學校的大型活動、社團活動(成發、表演、�
 值得一提的是，有一次我在Games區寫了快1700字結果忘記存檔，整個紀錄直接不見。所以她現在還有自動存檔跟版本歷史。每次自動存檔、同步、發布、刪除都會在版本歷史留一份完整記錄，可以分區還原，還原前也會先備份目前內容。(慘痛經驗使人成長啊~)
 
 
-![首頁|100%](images/articles/article/articles/muse/muse-fish-web首頁.png "首頁")
+![首頁|100%](images/article/muse/muse-fish-web首頁.png "首頁")
 
-![操作1|100%](images/articles/article/articles/muse/afish-web操作1.png "Blog操作頁面")
+![操作1|100%](images/article/muse/afish-web操作1.png "Blog操作頁面")
 
-![操作2|100%](images/articles/article/articles/muse/afish-web操作2.png ".md檔書寫")
+![操作2|100%](images/article/muse/afish-web操作2.png ".md檔書寫")

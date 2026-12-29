@@ -14,7 +14,7 @@ vtubers: []
 #     name: Vtuber 名稱
 #     affiliation: 所屬箱 / 個人勢
 #     oshi: true
-#     avatar: images/interests/vtuber/example.jpg # 選填
+#     avatar: images/interest/vtuber/example.jpg # 選填
 #     tags:
 #       - 歌回
 #       - 雜談

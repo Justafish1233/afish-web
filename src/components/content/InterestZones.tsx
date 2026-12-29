@@ -26,10 +26,6 @@ import {
   type SegmentedFilterItem,
 } from '../ui/SegmentedFilter'
 
-function resolveAssetOrUrl(src: string): string {
-  return /^(https?:|data:|blob:)/i.test(src) ? src : assetUrl(src)
-}
-
 function StatusFilterBar({
   values,
   selected,
@@ -382,7 +378,7 @@ export function GameLibrarySection({ games }: { games: GameItem[] }) {
                 {game.cover && (
                   <img
                     className="game-cover"
-                    src={resolveAssetOrUrl(game.cover)}
+                    src={assetUrl(game.cover)}
                     alt={`${game.title} 圖片`}
                     loading="lazy"
                     decoding="async"
@@ -479,7 +475,7 @@ export function VtuberSection({ vtubers }: { vtubers: VtuberItem[] }) {
                 {vtuber.avatar ? (
                   <img
                     className="vtuber-avatar"
-                    src={resolveAssetOrUrl(vtuber.avatar)}
+                    src={assetUrl(vtuber.avatar)}
                     alt={`${vtuber.name} 頭像`}
                     loading="lazy"
                     decoding="async"

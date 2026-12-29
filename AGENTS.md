@@ -14,7 +14,7 @@ JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁（`
 - TanStack Router：`@tanstack/react-router` 與 `@tanstack/router-plugin`（檔案式路由）
 - `clsx` + `tailwind-merge`：集中包裝為共用 `cn()` helper（`src/lib/utils.ts`）
 - `lucide-react`：介面圖示（Discord／GitHub／X 等自訂 SVG 圖示集中於 `SidebarSocials.tsx`）
-- `motion`（`motion/react`）：微互動動畫（`DecodeText`、`LoaderMorphing`、側欄社群複製提示等，須尊重 `prefers-reduced-motion`）
+- `motion`（`motion/react`）：微互動動畫（`DecodeText`、側欄社群複製提示等，須尊重 `prefers-reduced-motion`）
 - `yaml` + `zod`：YAML 與 Markdown frontmatter 解析、型別推導與驗證
 - `react-markdown` + `remark-gfm`：安全渲染 Markdown 文章
 
@@ -51,8 +51,8 @@ JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁（`
 │  │  └─ contact.tsx             # 友站列表（固定副標）與聯絡方式
 │  ├─ components/
 │  │  ├─ layout/                 # SiteLayout、SiteHeader、SiteNav、SiteFooter、SidebarPlayer、SidebarSocials、SidebarWave
-│  │  ├─ ui/                     # button、BusyFish、CursorFish、DecodeText、LoaderMorphing、PlayPauseMorph、SegmentedFilter、SiteStarfield、StarRating、TiltCard
-│  │  └─ content/                # ArticleCard、ExperienceSection、InterestZones、MarkdownContent、MusicPlayer、PageHeading、ProjectCard
+│  │  ├─ ui/                     # button、BusyFish、CursorFish、DecodeText、PlayPauseMorph、SegmentedFilter、SiteStarfield、StarRating、TiltCard
+│  │  └─ content/                # ArticleCard、ExperienceSection、InterestZones、MarkdownContent、MusicPlayer、PageHeading
 │  ├─ content/
 │  │  ├─ articles/               # 文章正文：Markdown（.md）
 │  │  ├─ interests/              # 興趣專區個別 YAML（reading.yaml、games.yaml、vtuber.yaml）
@@ -88,8 +88,8 @@ JustAfish 個人網站，面向繁體中文（台灣）讀者，提供首頁（`
   - `interests/*.yaml`：各個人興趣專區獨立 YAML（`reading.yaml`、`games.yaml`、`vtuber.yaml`；各自包含 `id`、`title`、`description`、`paragraphs`、`details`、`links`、`bookshelf`、`gameLibrary`、`vtubers`、`order`），產生 `/interests` 總覽與 `/interests/$slug` 專區（包含閱讀「書櫃」、遊戲「遊戲庫」與「Vtuber 專區」）。
   - `friends.yaml`：友站清單（`id`、`name`、`description`、`avatar`、`links`、`order`），顯示於 `/contact` 頁的格狀卡片。
 - 使用 Markdown（`.md`）存放文章正文，一篇文章一個檔案，放在 `src/content/articles/`。每篇文章開頭須有 YAML frontmatter，至少包含 `title`、`date`、`description`，可選填 `slug`、`tags`（文章列表 `/articles` 支援依標籤篩選，卡片與內文頁皆顯示標籤）、`order`、`image`、`imageAlt`（有 `image` 時必填）。
-- 圖片檔案放在 `public/images/`：共用個人圖片放入 `public/images/profile/`；若有文章圖片，依文章 slug 放入 `public/images/articles/<slug>/`。使用描述性、小寫、連字號分隔的檔名，優先使用 WebP、AVIF 或已最佳化的 JPEG/PNG。勿在 `public/` 留下空的 `.gitkeep` 等佔位檔，避免被打包複製至 `dist/`。
-- 在 Markdown 中用標準圖片語法插入圖片並提供有意義的替代文字，例如 `![在湖邊拍攝的夕陽](images/articles/first-post/sunset.webp)`。所有本機資源路徑須透過 `assetUrl()` 依 `import.meta.env.BASE_URL` 解析；避免寫死 `/images/...`，確保 GitHub Pages 子路徑部署正常顯示。
+- 圖片檔案放在 `public/images/`：共用個人圖片放入 `public/images/profile/`；若有文章圖片，依文章 slug 放入 `public/images/article/<slug>/`。使用描述性、小寫、連字號分隔的檔名，優先使用 WebP、AVIF 或已最佳化的 JPEG/PNG。勿在 `public/` 留下空的 `.gitkeep` 等佔位檔，避免被打包複製至 `dist/`。
+- 在 Markdown 中用標準圖片語法插入圖片並提供有意義的替代文字，例如 `![在湖邊拍攝的夕陽](images/article/first-post/sunset.webp)`。所有本機資源路徑須透過 `assetUrl()` 依 `import.meta.env.BASE_URL` 解析；避免寫死 `/images/...`，確保 GitHub Pages 子路徑部署正常顯示。
 - 裝飾性圖片使用空替代文字（`![](路徑)`）；承載資訊的圖片須提供具體替代文字。`scripts/validate-content.mjs` 會在建置時檢查本機圖片／素材檔案存在且大小寫完全一致（外部 `http(s)://` 連結會跳過本機檢查）。
 - 日期使用 ISO `YYYY-MM-DD` 格式，且須為有效日曆日期。列表排序由 `src/lib/content.ts` 依 `order`、日期與 `id`/`slug` 明確排序，不依賴檔案順序。
 - `src/lib/content.ts` 是唯一的內容載入層；`import.meta.glob`、YAML/frontmatter 解析與驗證錯誤格式皆集中於此，React routes 與元件只消費已驗證且型別明確的資料。

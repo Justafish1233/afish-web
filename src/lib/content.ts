@@ -209,6 +209,7 @@ export function getGame(gameId: string) {
 }
 
 export function assetUrl(path: string): string {
+  if (/^(https?:|data:|blob:)/i.test(path)) return path
   return `${import.meta.env.BASE_URL}${path.replace(/^\.\//, '').replace(/^\//, '')}`
 }
 

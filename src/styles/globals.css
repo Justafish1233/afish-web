@@ -209,14 +209,6 @@ a:hover {
   color: var(--accent);
 }
 
-.brand-avatar-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.brand-avatar-btn,
 .brand-avatar-link {
   display: inline-flex;
   padding: 0;
@@ -509,13 +501,6 @@ a:hover {
   justify-content: center;
 }
 
-.desktop-socials .social-copy-hint {
-  left: 0;
-  right: 0;
-  width: fit-content;
-  margin-inline: auto;
-}
-
 .sidebar-socials-wrap {
   position: relative;
   display: grid;
@@ -635,24 +620,6 @@ a:hover {
 
 .social-glyph-check {
   color: #82ec83;
-}
-
-.social-copy-hint {
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  left: 0;
-  margin: 0;
-  padding: 0.22rem 0.55rem;
-  border: 1px solid rgba(130, 236, 131, 0.45);
-  border-radius: 0.45rem;
-  background: rgba(12, 16, 24, 0.9);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  color: #82ec83;
-  font-size: 0.78rem;
-  line-height: 1.3;
-  white-space: nowrap;
-  pointer-events: none;
 }
 
 .mobile-socials {
@@ -1309,32 +1276,6 @@ h3 {
   cursor: pointer;
 }
 
-.busy-loader-spin {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.home-subtitle {
-  font-size: 1.1rem;
-  color: var(--text);
-  margin: 0 0 0.75rem;
-}
-
-.section-more {
-  margin-top: 1rem;
-}
-
-.section-more a {
-  color: var(--muted);
-  text-decoration-color: rgba(155, 161, 168, 0.35);
-}
-
-.section-more a:hover {
-  color: var(--accent);
-  text-decoration-color: var(--accent);
-}
-
 .tilt-wrapper {
   perspective: 900px;
 }
@@ -1412,16 +1353,6 @@ h3 {
 
 .home-lower-grid .home-section {
   margin-top: 0;
-}
-
-.home-lower-left {
-  display: grid;
-  gap: 2rem;
-  min-width: 0;
-}
-
-.home-lower-right {
-  min-width: 0;
 }
 
 .home-feed-heading {
@@ -1580,11 +1511,6 @@ h3 {
   height: 152px;
   border-radius: 0.75rem;
   background: #121212;
-}
-
-.spotify-embed-slot.youtube-embed-slot {
-  height: clamp(200px, 28vw, 320px);
-  background: #0d1016;
 }
 
 .spotify-embed-slot.is-collection {
@@ -2023,11 +1949,6 @@ h3 {
 
 /* ---------- 專案列表 ---------- */
 
-.project-list {
-  margin: 0;
-  padding: 0;
-}
-
 .projects-showcase-layout {
   display: grid;
   grid-template-columns: minmax(13.5rem, 17.5rem) minmax(0, 1fr);
@@ -2320,25 +2241,6 @@ h3 {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
   }
-}
-
-.project-card {
-  padding: 2rem 0;
-  border-top: 1px solid var(--line);
-}
-
-.project-card:last-child {
-  border-bottom: 1px solid var(--line);
-}
-
-.project-card h2 {
-  font-size: 1.25rem;
-  margin-bottom: 0.5rem;
-}
-
-.project-card p {
-  margin: 0 0 1rem;
-  max-width: 36em;
 }
 
 .tag-list {
@@ -3552,7 +3454,6 @@ h3 {
   font-size: 0.92rem;
 }
 
-.bookshelf-grid,
 .game-library-grid,
 .vtuber-grid {
   display: grid;
@@ -3560,7 +3461,6 @@ h3 {
   gap: 1.15rem;
 }
 
-.bookshelf-card,
 .game-card,
 .vtuber-card {
   border: 1px solid var(--surface-border);
@@ -3571,69 +3471,6 @@ h3 {
   padding: 1.15rem;
 }
 
-.bookshelf-card {
-  border-bottom: 3px solid rgba(149, 209, 255, 0.32);
-  padding: 0;
-  transition: border-color 0.2s ease, transform 0.2s ease;
-}
-
-.bookshelf-card:hover {
-  border-color: rgba(149, 209, 255, 0.6);
-  transform: translateY(-2px);
-}
-
-.bookshelf-card-link {
-  display: flex;
-  gap: 1rem;
-  height: 100%;
-  padding: 1.15rem;
-  color: inherit;
-  text-decoration: none;
-}
-
-.bookshelf-card:hover .bookshelf-body h3 {
-  color: var(--accent);
-}
-
-.bookshelf-card-cta {
-  margin-top: auto;
-  padding-top: 0.35rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  color: var(--accent);
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-
-.shelf-quote-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.bookshelf-cover {
-  width: 4.5rem;
-  height: 6.4rem;
-  border-radius: 0.45rem;
-  object-fit: cover;
-  flex-shrink: 0;
-  border: 1px solid var(--surface-border);
-}
-
-.bookshelf-spine-mark {
-  display: grid;
-  place-items: center;
-  width: 3.4rem;
-  height: 5.2rem;
-  border-radius: 0.45rem;
-  border-left: 4px solid var(--accent);
-  background: rgba(149, 209, 255, 0.1);
-  color: var(--accent);
-  flex-shrink: 0;
-}
-
-.bookshelf-body,
 .game-card-body {
   display: flex;
   flex-direction: column;
@@ -3642,7 +3479,6 @@ h3 {
   flex: 1;
 }
 
-.bookshelf-body h3,
 .game-card-body h3,
 .vtuber-name-row h3 {
   font-size: 1.08rem;
@@ -4451,8 +4287,7 @@ h3 {
 
 @media (max-width: 760px) {
   html,
-  body,
-  .site-shell {
+  body {
     overflow-x: clip;
   }
 
@@ -4463,6 +4298,7 @@ h3 {
 
   .site-shell {
     display: block;
+    overflow-x: clip;
   }
 
   .site-header {
@@ -4567,7 +4403,6 @@ h3 {
   }
 
   .interest-grid,
-  .bookshelf-grid,
   .game-library-grid,
   .vtuber-grid {
     grid-template-columns: 1fr;
