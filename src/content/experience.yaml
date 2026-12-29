@@ -18,8 +18,6 @@ competitions:
     title: 大學
     details:
       - period: 2026
-        text: 育秀盃 報名中...
-      - period: 2026
         text: se4rch程式選手 
   - id: comp-highschool
     order: 2

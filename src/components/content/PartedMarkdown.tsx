@@ -97,9 +97,11 @@ export function PartedMarkdown({
     [enabled, source],
   )
   const [activeIndex, setActiveIndex] = useState(0)
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
 
   useEffect(() => {
     setActiveIndex(0)
+    setHoveredIndex(null)
   }, [source])
 
   if (!enabled || parts.length < 2) {
@@ -107,6 +109,7 @@ export function PartedMarkdown({
   }
 
   const safeIndex = Math.min(activeIndex, parts.length - 1)
+  const visualIndex = hoveredIndex ?? safeIndex
   const activePart = parts[safeIndex]
 
   function handleTabKeyDown(
@@ -150,9 +153,11 @@ export function PartedMarkdown({
               className="article-parts-tabs"
               role="tablist"
               aria-label="文章分區"
+              onMouseLeave={() => setHoveredIndex(null)}
             >
               {parts.map((part, index) => {
                 const isActive = index === safeIndex
+                const isHighlighted = index === visualIndex
                 const num = formatPartNum(index)
                 return (
                   <Button
@@ -163,11 +168,18 @@ export function PartedMarkdown({
                     aria-selected={isActive}
                     aria-controls="article-part-panel"
                     tabIndex={isActive ? 0 : -1}
-                    className={cn('article-part-tab', isActive && 'is-active')}
+                    className={cn(
+                      'article-part-tab',
+                      isActive && 'is-active',
+                      isHighlighted && 'is-highlighted',
+                    )}
+                    onMouseEnter={() => setHoveredIndex(index)}
+                    onFocus={() => setHoveredIndex(index)}
+                    onBlur={() => setHoveredIndex(null)}
                     onClick={() => setActiveIndex(index)}
                     onKeyDown={(event) => handleTabKeyDown(event, index)}
                   >
-                    {isActive && (
+                    {isHighlighted && (
                       <motion.span
                         layoutId="article-part-active-pill"
                         className="article-part-pill"
@@ -175,7 +187,7 @@ export function PartedMarkdown({
                         aria-hidden="true"
                       />
                     )}
-                    {isActive && (
+                    {isHighlighted && (
                       <motion.span
                         layoutId="article-part-active-bar"
                         className="article-part-bar"

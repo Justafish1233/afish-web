@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Check, Link as LinkIcon } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { AlertCircle, Check, Link as LinkIcon } from 'lucide-react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import type { SocialItem } from '../../lib/content-schema'
 
@@ -47,6 +48,13 @@ function SocialIcon({ platform }: { platform: SocialItem['platform'] }) {
   }
 }
 
+type CopyToastState = {
+  id: number
+  type: 'success' | 'error'
+  message: string
+  visible: boolean
+}
+
 export function SidebarSocials({
   items,
   trailingItem,
@@ -55,36 +63,86 @@ export function SidebarSocials({
   trailingItem?: ReactNode
 }) {
   const [copiedId, setCopiedId] = useState<string | null>(null)
-  const timerRef = useRef<number | null>(null)
+  const [toast, setToast] = useState<CopyToastState | null>(null)
+  const iconTimerRef = useRef<number | null>(null)
+  const toastTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
     return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current)
+      if (iconTimerRef.current !== null) {
+        window.clearTimeout(iconTimerRef.current)
+      }
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current)
       }
     }
   }, [])
 
   if (items.length === 0 && !trailingItem) return null
 
+  function showToast(type: 'success' | 'error', message: string) {
+    const id = Date.now()
+    setToast({ id, type, message, visible: false })
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        setToast((prev) => (prev && prev.id === id ? { ...prev, visible: true } : prev))
+      })
+    })
+
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current)
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast((prev) => (prev && prev.id === id ? { ...prev, visible: false } : prev))
+    }, 3000)
+  }
+
   async function handleCopy(item: SocialItem) {
     if (!item.copyValue) return
     try {
-      await navigator.clipboard.writeText(item.copyValue)
-    } finally {
-      setCopiedId(item.id)
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current)
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard API unavailable')
       }
-      timerRef.current = window.setTimeout(() => {
+      await navigator.clipboard.writeText(item.copyValue)
+      setCopiedId(item.id)
+      if (iconTimerRef.current !== null) {
+        window.clearTimeout(iconTimerRef.current)
+      }
+      iconTimerRef.current = window.setTimeout(() => {
         setCopiedId(null)
-      }, 1400)
+      }, 2200)
+      showToast('success', `${item.copyValue}已複製`)
+    } catch {
+      showToast('error', `複製失敗，請手動複製：${item.copyValue}`)
     }
   }
 
-  const activeCopyItem = copiedId
-    ? items.find((item) => item.id === copiedId)
-    : undefined
+  const toastNode =
+    toast && typeof document !== 'undefined'
+      ? createPortal(
+          <div
+            className={[
+              'copy-toast',
+              toast.type === 'success' ? 'is-success' : 'is-error',
+              toast.visible ? 'is-visible' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            role="status"
+            aria-live="polite"
+          >
+            <span className="copy-toast-icon" aria-hidden="true">
+              {toast.type === 'success' ? (
+                <Check size={16} strokeWidth={2.5} />
+              ) : (
+                <AlertCircle size={16} strokeWidth={2.2} />
+              )}
+            </span>
+            <span className="copy-toast-text">{toast.message}</span>
+          </div>,
+          document.body,
+        )
+      : null
 
   return (
     <MotionConfig reducedMotion="user">
@@ -100,7 +158,7 @@ export function SidebarSocials({
                     target="_blank"
                     rel="noreferrer"
                     aria-label={item.label}
-                    title={item.label}
+                    data-tooltip={item.label}
                   >
                     <SocialIcon platform={item.platform} />
                   </a>
@@ -116,8 +174,10 @@ export function SidebarSocials({
                   className={
                     copied ? 'social-icon-btn is-copied' : 'social-icon-btn'
                   }
-                  aria-label={copied ? '已複製 Discord ID' : `${item.label}（點擊複製）`}
-                  title={copied ? '已複製 justafish_123' : `${item.label}（點擊複製）`}
+                  aria-label={
+                    copied ? `${item.copyValue}已複製` : `${item.label}（點擊複製）`
+                  }
+                  data-tooltip={item.label}
                   onClick={() => void handleCopy(item)}
                 >
                   <span className="social-copy-glyph" aria-hidden="true">
@@ -157,22 +217,8 @@ export function SidebarSocials({
           })}
           {trailingItem && <li>{trailingItem}</li>}
         </ul>
-        <AnimatePresence>
-          {activeCopyItem?.copyValue && (
-            <motion.p
-              key={activeCopyItem.id}
-              className="social-copy-hint"
-              aria-live="polite"
-              initial={{ opacity: 0, y: -4, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -4, scale: 0.96 }}
-              transition={{ duration: 0.16, ease: 'easeOut' }}
-            >
-              {activeCopyItem.copyValue}
-            </motion.p>
-          )}
-        </AnimatePresence>
       </div>
+      {toastNode}
     </MotionConfig>
   )
 }

@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { Outlet } from '@tanstack/react-router'
 import { assetUrl, site } from '../../lib/content'
 import { MusicPlayerProvider, SpotifyEmbedStage } from '../../lib/music-context'
+import { ClickRipple } from '../ui/ClickRipple'
 import { CursorFish } from '../ui/CursorFish'
 import { SiteStarfield } from '../ui/SiteStarfield'
 import { SiteFooter } from './SiteFooter'
@@ -38,6 +39,7 @@ export function SiteLayout() {
         </div>
       </div>
       <CursorFish />
+      <ClickRipple />
     </MusicPlayerProvider>
   )
 }

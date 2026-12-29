@@ -62,7 +62,7 @@ function ArticlesPage() {
       <PageHeading
         enTitle="blog"
         title="文章"
-        description="各種小小的感觸，可能包含書評、異想天開、追V心得等。"
+        description="程式小白的開發日記!。"
       />
       {filterItems.length > 0 && (
         <SegmentedFilter
