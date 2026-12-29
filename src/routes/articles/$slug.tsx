@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
-import { MarkdownContent } from '../../components/content/MarkdownContent'
+import { PartedMarkdown } from '../../components/content/PartedMarkdown'
 import { assetUrl, countArticleWords, getArticle, site } from '../../lib/content'
 
 export const Route = createFileRoute('/articles/$slug')({
@@ -53,7 +53,7 @@ function ArticlePage() {
           loading="eager"
         />
       )}
-      <MarkdownContent source={article.body} />
+      <PartedMarkdown source={article.body} enabled={article.parts} />
       <footer className="article-footer">
         <span>總字數：{wordCount.toLocaleString('zh-TW')} 字</span>
       </footer>

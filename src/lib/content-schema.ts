@@ -401,6 +401,7 @@ export const articleFrontmatterSchema = z
     description: text,
     slug: text.optional(),
     tags: z.array(text).default([]),
+    parts: z.boolean().default(false),
     order: orderField,
     image: z.string().trim().min(1).optional(),
     imageAlt: z.string().optional(),

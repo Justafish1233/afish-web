@@ -1,7 +1,14 @@
 import type { CSSProperties } from 'react'
 import ReactMarkdown from 'react-markdown'
+import rehypeRaw from 'rehype-raw'
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize'
 import remarkGfm from 'remark-gfm'
 import { assetUrl } from '../../lib/content'
+
+const sanitizeSchema = {
+  ...defaultSchema,
+  tagNames: [...(defaultSchema.tagNames ?? []), 'small', 'mark', 'u'],
+}
 
 const SIZE_TOKEN_RE =
   /^(?:(\d+(?:\.\d+)?)(%|px|rem|em)?|(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?))$/i
@@ -48,7 +55,34 @@ export function MarkdownContent({ source }: { source: string }) {
     <div className="markdown-content">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
+        rehypePlugins={[rehypeRaw, [rehypeSanitize, sanitizeSchema]]}
         components={{
+          p: ({ node, children, ...props }) => {
+            const meaningful = (node?.children ?? []).filter(
+              (child) =>
+                !(
+                  (child.type === 'text' && child.value.trim() === '') ||
+                  (child.type === 'element' && child.tagName === 'br')
+                ),
+            )
+            const isImageRow =
+              meaningful.length >= 2 &&
+              meaningful.every(
+                (child) => child.type === 'element' && child.tagName === 'img',
+              )
+            if (isImageRow) {
+              const cols = Math.min(meaningful.length, 3)
+              return (
+                <div
+                  className="markdown-image-row"
+                  style={{ '--image-cols': String(cols) } as CSSProperties}
+                >
+                  {children}
+                </div>
+              )
+            }
+            return <p {...props}>{children}</p>
+          },
           img: ({ src, alt, style, ...props }) => {
             const parsed = parseImageAlt(alt)
             return (
