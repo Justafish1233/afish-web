@@ -1,8 +1,8 @@
 ---
+title: 外科醫生The Surgeon
 id: Surgeon
 order: 1
-title: 外科醫生The Surgeon
-author: Tess Gerritsen（泰絲・格里森）
+author: Tess Gerritsen
 status: 懸疑推理
 category:
   - 歐美
