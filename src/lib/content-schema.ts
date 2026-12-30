@@ -260,8 +260,8 @@ const bookQuoteSchema = z.union([
   }),
 ])
 
-const bookshelfItemSchema = z.object({
-  id: labelOrNumberText,
+export const bookFrontmatterSchema = z.object({
+  id: labelOrNumberText.optional(),
   title: labelOrNumberText,
   author: optionalText,
   category: tagListField,
@@ -275,8 +275,12 @@ const bookshelfItemSchema = z.object({
   order: orderField,
 })
 
-const gameLibraryItemSchema = z.preprocess(
-  (value) => {
+const bookshelfItemSchema = bookFrontmatterSchema.extend({
+  id: labelOrNumberText,
+})
+
+function preprocessGameGenre<T extends z.ZodTypeAny>(schema: T) {
+  return z.preprocess((value) => {
     if (value && typeof value === 'object' && !Array.isArray(value)) {
       const record = value as Record<string, unknown>
       if (record.genre === undefined && record.gener !== undefined) {
@@ -284,7 +288,27 @@ const gameLibraryItemSchema = z.preprocess(
       }
     }
     return value
-  },
+  }, schema)
+}
+
+export const gameFrontmatterSchema = preprocessGameGenre(
+  z.object({
+    id: labelOrNumberText.optional(),
+    title: labelOrNumberText,
+    platform: optionalText,
+    genre: tagListField,
+    status: optionalText,
+    rating: ratingField,
+    cover: optionalText,
+    note: optionalText,
+    quotes: z.array(bookQuoteSchema).default([]),
+    review: z.union([text, z.array(text).min(1)]).optional(),
+    link: linkSchema.optional(),
+    order: orderField,
+  }),
+)
+
+const gameLibraryItemSchema = preprocessGameGenre(
   z.object({
     id: labelOrNumberText,
     title: labelOrNumberText,
@@ -301,17 +325,35 @@ const gameLibraryItemSchema = z.preprocess(
   }),
 )
 
-const vtuberItemSchema = z.object({
-  id: text,
+export const vtuberFrontmatterSchema = z.object({
+  id: optionalText,
   name: text,
-  affiliation: z.string().trim().min(1).optional(),
+  affiliation: optionalText,
   oshi: z.boolean().default(false),
-  avatar: z.string().trim().min(1).optional(),
+  avatar: optionalText,
   tags: z.array(text).default([]),
-  note: z.string().trim().min(1).optional(),
+  note: optionalText,
   links: z.array(linkSchema).default([]),
   order: orderField,
 })
+
+const vtuberItemSchema = vtuberFrontmatterSchema.extend({
+  id: text,
+})
+
+export const interestMetaSchema = z.object({
+  id: text,
+  title: text,
+  description: text,
+  paragraphs: z.array(text).default([]),
+  details: z.array(text).default([]),
+  links: z.array(linkSchema).default([]),
+  order: orderField,
+})
+
+export const interestsMetaSchema = z
+  .array(interestMetaSchema)
+  .superRefine((items, ctx) => ensureUniqueIds(items, ctx, '興趣專區'))
 
 export const interestItemSchema = z.object({
   id: text,

@@ -4,18 +4,23 @@ import { parse as parseYaml } from 'yaml'
 import { ZodError } from 'zod'
 import {
   articleFrontmatterSchema,
+  bookFrontmatterSchema,
   experienceSchema,
   friendsSchema,
-  interestItemSchema,
+  gameFrontmatterSchema,
+  interestsMetaSchema,
   projectsSchema,
   siteSchema,
+  vtuberFrontmatterSchema,
 } from '../src/lib/content-schema.ts'
 
 const root = process.cwd()
 const contentRoot = join(root, 'src', 'content')
 const publicRoot = resolve(root, 'public')
 const articlesDir = join(contentRoot, 'articles')
-const interestsDir = join(contentRoot, 'interests')
+const readingDir = join(contentRoot, 'reading')
+const gameDir = join(contentRoot, 'game')
+const vtuberDir = join(contentRoot, 'vtuber')
 const errors = []
 
 function formatZodIssues(filePath, error) {
@@ -60,6 +65,7 @@ const yamlSchemas = [
   ['projects.yaml', projectsSchema],
   ['experience.yaml', experienceSchema],
   ['friends.yaml', friendsSchema],
+  ['interests.yaml', interestsMetaSchema],
 ]
 
 for (const [name, schema] of yamlSchemas) {
@@ -98,69 +104,82 @@ for (const [name, schema] of yamlSchemas) {
   }
 }
 
-const interestIds = new Set()
-for (const name of readdirSync(interestsDir).filter((file) => file.endsWith('.yaml')).sort()) {
-  const path = join(interestsDir, name)
-  const relPath = relative(root, path)
-  try {
-    const parsed = parseYaml(readFileSync(path, 'utf8'))
-    const interest = interestItemSchema.parse(parsed)
-    if (interestIds.has(interest.id)) {
-      errors.push(`${relPath}：重複的興趣 id「${interest.id}」`)
+function validateMarkdownCollection(dir, schema, getId, assetChecker) {
+  if (!existsSync(dir)) return
+  const seenIds = new Set()
+  for (const name of readdirSync(dir).filter((file) => file.endsWith('.md')).sort()) {
+    const path = join(dir, name)
+    const relPath = relative(root, path)
+    const source = readFileSync(path, 'utf8')
+    const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
+    if (!match) {
+      errors.push(`${relPath}：缺少 YAML frontmatter`)
+      continue
     }
-    interestIds.add(interest.id)
 
-    for (const book of interest.bookshelf) {
-      if (book.cover) {
-        checkPublicAsset(relPath, book.cover, '書櫃封面')
+    try {
+      const data = schema.parse(parseYaml(match[1]))
+      const id = getId(data, name.replace(/\.md$/, ''))
+      if (seenIds.has(id)) {
+        errors.push(`${relPath}：重複的 id/slug「${id}」`)
       }
-    }
-    for (const game of interest.gameLibrary) {
-      if (game.cover) {
-        checkPublicAsset(relPath, game.cover, '遊戲封面')
+      seenIds.add(id)
+
+      assetChecker(relPath, data)
+
+      const body = source.slice(match[0].length)
+      for (const [, imagePath] of body.matchAll(/!\[[^\]]*\]\(([^\s)]+)(?:\s+[^)]*)?\)/g)) {
+        checkPublicAsset(relPath, imagePath, '圖片')
       }
+    } catch (error) {
+      errors.push(...formatZodIssues(relPath, error))
     }
-    for (const vtuber of interest.vtubers) {
-      if (vtuber.avatar) {
-        checkPublicAsset(relPath, vtuber.avatar, 'Vtuber 圖片')
-      }
-    }
-  } catch (error) {
-    errors.push(...formatZodIssues(relPath, error))
   }
 }
 
-const slugs = new Set()
-for (const name of readdirSync(articlesDir).filter((file) => file.endsWith('.md')).sort()) {
-  const path = join(articlesDir, name)
-  const relPath = relative(root, path)
-  const source = readFileSync(path, 'utf8')
-  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
-  if (!match) {
-    errors.push(`${relPath}：缺少 YAML frontmatter`)
-    continue
-  }
-
-  try {
-    const data = articleFrontmatterSchema.parse(parseYaml(match[1]))
-    const slug = data.slug ?? name.replace(/\.md$/, '')
-    if (slugs.has(slug)) {
-      errors.push(`${relPath}：slug「${slug}」重複`)
+validateMarkdownCollection(
+  readingDir,
+  bookFrontmatterSchema,
+  (data, filename) => data.id ?? filename,
+  (relPath, data) => {
+    if (data.cover) {
+      checkPublicAsset(relPath, data.cover, '書櫃封面')
     }
-    slugs.add(slug)
+  },
+)
 
+validateMarkdownCollection(
+  gameDir,
+  gameFrontmatterSchema,
+  (data, filename) => data.id ?? filename,
+  (relPath, data) => {
+    if (data.cover) {
+      checkPublicAsset(relPath, data.cover, '遊戲封面')
+    }
+  },
+)
+
+validateMarkdownCollection(
+  vtuberDir,
+  vtuberFrontmatterSchema,
+  (data, filename) => data.id ?? filename,
+  (relPath, data) => {
+    if (data.avatar) {
+      checkPublicAsset(relPath, data.avatar, 'Vtuber 圖片')
+    }
+  },
+)
+
+validateMarkdownCollection(
+  articlesDir,
+  articleFrontmatterSchema,
+  (data, filename) => data.slug ?? filename,
+  (relPath, data) => {
     if (data.image) {
       checkPublicAsset(relPath, data.image, '封面圖片')
     }
-
-    const body = source.slice(match[0].length)
-    for (const [, imagePath] of body.matchAll(/!\[[^\]]*\]\(([^\s)]+)(?:\s+[^)]*)?\)/g)) {
-      checkPublicAsset(relPath, imagePath, '圖片')
-    }
-  } catch (error) {
-    errors.push(...formatZodIssues(relPath, error))
-  }
-}
+  },
+)
 
 if (errors.length > 0) {
   console.error(`內容檢查失敗：\n- ${errors.join('\n- ')}`)

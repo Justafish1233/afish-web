@@ -2,18 +2,24 @@ import { parse as parseYaml } from 'yaml'
 import { ZodError } from 'zod'
 import {
   articleFrontmatterSchema,
+  bookFrontmatterSchema,
   experienceSchema,
   friendsSchema,
-  interestItemSchema,
+  gameFrontmatterSchema,
+  interestsMetaSchema,
   projectsSchema,
   siteSchema,
+  vtuberFrontmatterSchema,
   type Article,
+  type BookItem,
   type ExperienceData,
   type ExperienceEntry,
   type Friend,
+  type GameItem,
   type Interest,
   type Project,
   type SiteData,
+  type VtuberItem,
 } from './content-schema'
 
 const yamlFiles = import.meta.glob<string>('../content/*.yaml', {
@@ -22,7 +28,19 @@ const yamlFiles = import.meta.glob<string>('../content/*.yaml', {
   import: 'default',
 })
 
-const interestYamlFiles = import.meta.glob<string>('../content/interests/*.yaml', {
+const readingFiles = import.meta.glob<string>('../content/reading/*.md', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
+
+const gameFiles = import.meta.glob<string>('../content/game/*.md', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
+
+const vtuberFiles = import.meta.glob<string>('../content/vtuber/*.md', {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -126,69 +144,109 @@ function sortByOrderAndId<T extends { id: string; order?: number }>(
   )
 }
 
-export const interests: Interest[] = Object.entries(interestYamlFiles)
-  .map(([filePath, source]) => {
-    const filename = filePath.split('/').pop() ?? filePath
-    const sourcePath = `src/content/interests/${filename}`
-    try {
-      const parsed = interestItemSchema.parse(parseYaml(source))
-      return {
-        ...parsed,
-        bookshelf: sortByOrderAndId(parsed.bookshelf),
-        gameLibrary: sortByOrderAndId(parsed.gameLibrary),
-        vtubers: sortByOrderAndId(parsed.vtubers),
-      }
-    } catch (error) {
-      throw new Error(`${sourcePath} 驗證失敗：${formatZodError(error)}`)
-    }
-  })
-  .sort((a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id))
-
-const interestIds = new Set<string>()
-for (const item of interests) {
-  if (interestIds.has(item.id)) {
-    throw new Error(`src/content/interests 發現重複的 id：「${item.id}」`)
-  }
-  interestIds.add(item.id)
-}
-
-export const friends: Friend[] = loadYaml('friends.yaml', friendsSchema).sort(
-  (a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id),
-)
-
-export const articles: Article[] = Object.entries(markdownFiles)
-  .map(([file, source]) => {
+function parseMarkdownCollection<TData, TItem>(
+  files: Record<string, string>,
+  schema: { parse: (value: unknown) => TData },
+  dirLabel: string,
+  mapEntry: (data: TData, body: string, filename: string) => TItem,
+  getId: (item: TItem) => string,
+): TItem[] {
+  const seenIds = new Set<string>()
+  return Object.entries(files).map(([file, source]) => {
     const sourcePath = file.replace('../', 'src/')
     const filename = file.split('/').at(-1)?.replace(/\.md$/, '') ?? file
     const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
     if (!match) {
       throw new Error(`${sourcePath} 缺少 YAML frontmatter`)
     }
+    let item: TItem
     try {
-      const data = articleFrontmatterSchema.parse(parseYaml(match[1]))
-      return {
-        ...data,
-        slug: data.slug ?? filename,
-        body: source.slice(match[0].length).trim(),
-      }
+      const data = schema.parse(parseYaml(match[1]))
+      const body = source.slice(match[0].length).trim()
+      item = mapEntry(data, body, filename)
     } catch (error) {
       throw new Error(`${sourcePath} frontmatter 驗證失敗：${formatZodError(error)}`)
     }
+    const id = getId(item)
+    if (seenIds.has(id)) {
+      throw new Error(`${dirLabel} 發現重複的 id：「${id}」`)
+    }
+    seenIds.add(id)
+    return item
   })
-  .sort(
-    (a, b) =>
-      b.date.localeCompare(a.date) ||
-      compareOrder(a.order, b.order) ||
-      a.slug.localeCompare(b.slug),
-  )
-
-const articleSlugs = new Set<string>()
-for (const article of articles) {
-  if (articleSlugs.has(article.slug)) {
-    throw new Error(`src/content/articles 發現重複的 slug：「${article.slug}」`)
-  }
-  articleSlugs.add(article.slug)
 }
+
+const books: BookItem[] = sortByOrderAndId(
+  parseMarkdownCollection(
+    readingFiles,
+    bookFrontmatterSchema,
+    'src/content/reading',
+    (data, body, filename) => ({
+      ...data,
+      id: data.id ?? filename,
+      review: data.review ?? (body.length > 0 ? body : undefined),
+    }),
+    (item) => item.id,
+  ),
+)
+
+const games: GameItem[] = sortByOrderAndId(
+  parseMarkdownCollection(
+    gameFiles,
+    gameFrontmatterSchema,
+    'src/content/game',
+    (data, body, filename) => ({
+      ...data,
+      id: data.id ?? filename,
+      review: data.review ?? (body.length > 0 ? body : undefined),
+    }),
+    (item) => item.id,
+  ),
+)
+
+const vtubers: VtuberItem[] = sortByOrderAndId(
+  parseMarkdownCollection(
+    vtuberFiles,
+    vtuberFrontmatterSchema,
+    'src/content/vtuber',
+    (data, body, filename) => ({
+      ...data,
+      id: data.id ?? filename,
+      note: data.note ?? (body.length > 0 ? body : undefined),
+    }),
+    (item) => item.id,
+  ),
+)
+
+export const interests: Interest[] = loadYaml('interests.yaml', interestsMetaSchema)
+  .map((meta) => ({
+    ...meta,
+    bookshelf: meta.id === 'reading' ? books : [],
+    gameLibrary: meta.id === 'games' ? games : [],
+    vtubers: meta.id === 'vtuber' ? vtubers : [],
+  }))
+  .sort((a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id))
+
+export const friends: Friend[] = loadYaml('friends.yaml', friendsSchema).sort(
+  (a, b) => compareOrder(a.order, b.order) || a.id.localeCompare(b.id),
+)
+
+export const articles: Article[] = parseMarkdownCollection(
+  markdownFiles,
+  articleFrontmatterSchema,
+  'src/content/articles',
+  (data, body, filename) => ({
+    ...data,
+    slug: data.slug ?? filename,
+    body,
+  }),
+  (item) => item.slug,
+).sort(
+  (a, b) =>
+    b.date.localeCompare(a.date) ||
+    compareOrder(a.order, b.order) ||
+    a.slug.localeCompare(b.slug),
+)
 
 export function getArticle(slug: string): Article | undefined {
   return articles.find((article) => article.slug === slug)

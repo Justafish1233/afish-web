@@ -4,14 +4,14 @@ education:
     period: 2026.09 - now
     title: 天主教輔仁大學
     details:
-      - 大一新生努力翻滾中...
+      - text: 大一新生努力翻滾中...
   - id: edu-ymsh
     order: 2
     period: 2023.06 - 2026.06
     title: 北市陽明高中
     details:
-      - 木棉花使節團6th 活動長
-      - 繁星24%
+      - text: 木棉花使節團6th 活動長
+      - text: 繁星24%
 competitions:
   - id: comp-univ
     order: 1
@@ -34,7 +34,7 @@ clubs:
     period: 2026.09 - 2027.01
     title: 國際商管學生會AEISEC
     details:
-      - EWA member
+      - text: EWA member
   - id: club-kapok
     order: 2
     period: 2023.06 - 2024.6

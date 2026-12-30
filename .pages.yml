@@ -1,0 +1,624 @@
+media:
+  name: images
+  label: 網站圖片
+  input: public/images
+  output: /images
+  categories: [image]
+
+content:
+  - name: articles
+    label: 文章 (Blog)
+    type: collection
+    path: src/content/articles
+    filename: "{primary}.md"
+    view:
+      primary: title
+      fields: [title, date, tags, parts]
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 標題
+        type: string
+        required: true
+      - name: date
+        label: 發布日期
+        type: date
+        required: true
+        options:
+          format: "yyyy-MM-dd"
+      - name: description
+        label: 摘要描述
+        type: text
+        required: true
+      - name: slug
+        label: 網址代稱 (選填)
+        type: string
+        description: 留空則使用檔名；不可與其他文章重複
+      - name: tags
+        label: 標籤
+        type: string
+        list: true
+      - name: parts
+        label: 啟用章節分段 (Parts)
+        type: boolean
+        default: false
+      - name: order
+        label: 排序權重 (選填)
+        type: number
+      - name: image
+        label: 封面圖片 (選填)
+        type: image
+        options:
+          media: images
+          path: article
+      - name: imageAlt
+        label: 封面圖片替代文字
+        type: string
+        description: 若有填寫封面圖片則為必填
+      - name: body
+        label: 文章正文
+        type: rich-text
+        options:
+          format: markdown
+          media: images
+          path: article
+
+  - name: reading
+    label: 閱讀書櫃 (Reading)
+    type: collection
+    path: src/content/reading
+    filename: "{primary}.md"
+    view:
+      primary: title
+      fields: [title, author, status, category]
+    fields:
+      - name: title
+        label: 書名
+        type: string
+        required: true
+      - name: id
+        label: 網址代稱 (選填)
+        type: string
+        description: 留空則使用檔名；不可與其他書籍重複
+      - name: order
+        label: 排序權重
+        type: number
+        default: 1
+      - name: author
+        label: 作者
+        type: string
+      - name: status
+        label: 分類／狀態
+        type: string
+        description: 例如：懸疑推理、文學、自然科普、在讀、已讀完
+      - name: category
+        label: 標籤
+        type: string
+        list: true
+      - name: rating
+        label: 推薦星等 (1~5)
+        type: number
+      - name: cover
+        label: 書籍封面 (選填)
+        type: image
+        options:
+          media: images
+      - name: note
+        label: 一句話短評 (選填)
+        type: text
+      - name: quotes
+        label: 書中句子
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{text}"
+        fields:
+          - name: text
+            label: 句子內容
+            type: text
+            required: true
+          - name: page
+            label: 頁數 (選填)
+            type: string
+          - name: note
+            label: 備註想法 (選填)
+            type: text
+      - name: link
+        label: 相關連結 (選填)
+        type: object
+        fields:
+          - name: label
+            label: 連結文字
+            type: string
+          - name: href
+            label: 連結網址
+            type: string
+      - name: body
+        label: 書評與心得
+        type: rich-text
+        options:
+          format: markdown
+          media: images
+
+  - name: game
+    label: 遊戲庫 (Game)
+    type: collection
+    path: src/content/game
+    filename: "{primary}.md"
+    view:
+      primary: title
+      fields: [title, genre, rating, status]
+    fields:
+      - name: title
+        label: 遊戲名稱
+        type: string
+        required: true
+      - name: id
+        label: 網址代稱 (選填)
+        type: string
+        description: 留空則使用檔名；不可與其他遊戲重複
+      - name: order
+        label: 排序權重
+        type: number
+        default: 1
+      - name: platform
+        label: 遊玩平台 (選填)
+        type: string
+      - name: genre
+        label: 類型標籤
+        type: string
+        list: true
+      - name: status
+        label: 遊玩狀態 (選填)
+        type: string
+        description: 例如：遊玩中 / 已通關 / 常駐多人 / 待玩
+      - name: rating
+        label: 推薦星等 (1~5)
+        type: number
+      - name: cover
+        label: 遊戲封面 (選填)
+        type: image
+        options:
+          media: images
+          path: game
+      - name: note
+        label: 一句話短評 (選填)
+        type: text
+      - name: quotes
+        label: 遊戲台詞與金句
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{text}"
+        fields:
+          - name: text
+            label: 台詞內容
+            type: text
+            required: true
+          - name: page
+            label: 章節／出處 (選填)
+            type: string
+          - name: note
+            label: 備註想法 (選填)
+            type: text
+      - name: link
+        label: 相關連結 (選填)
+        type: object
+        fields:
+          - name: label
+            label: 連結文字
+            type: string
+          - name: href
+            label: 連結網址
+            type: string
+      - name: body
+        label: 遊玩心得
+        type: rich-text
+        options:
+          format: markdown
+          media: images
+          path: game
+
+  - name: vtuber
+    label: 追 V 專區 (Vtuber)
+    type: collection
+    path: src/content/vtuber
+    filename: "{primary}.md"
+    exclude:
+      - .gitkeep
+    view:
+      primary: name
+      fields: [name, affiliation, oshi, tags]
+    fields:
+      - name: name
+        label: 名稱
+        type: string
+        required: true
+      - name: id
+        label: 代稱 (選填)
+        type: string
+        description: 留空則使用檔名；不可與其他條目重複
+      - name: order
+        label: 排序權重
+        type: number
+        default: 1
+      - name: affiliation
+        label: 所屬箱 / 個人勢
+        type: string
+      - name: oshi
+        label: 主推
+        type: boolean
+        default: false
+      - name: avatar
+        label: 頭像圖片 (選填)
+        type: image
+        options:
+          media: images
+      - name: tags
+        label: 標籤
+        type: string
+        list: true
+      - name: links
+        label: 相關連結
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: 平台名稱
+            type: string
+          - name: href
+            label: 連結網址
+            type: string
+      - name: body
+        label: 推坑理由與心得
+        type: rich-text
+        options:
+          format: markdown
+          media: images
+
+  - name: projects
+    label: 專案列表 (Projects)
+    type: file
+    path: src/content/projects.yaml
+    list: true
+    fields:
+      - name: slug
+        label: 網址代稱
+        type: string
+        required: true
+      - name: title
+        label: 專案名稱
+        type: string
+        required: true
+      - name: description
+        label: 專案簡介
+        type: text
+        required: true
+      - name: date
+        label: 日期 (選填)
+        type: date
+        options:
+          format: "yyyy-MM-dd"
+      - name: order
+        label: 排序權重
+        type: number
+      - name: featured
+        label: 精選專案
+        type: boolean
+        default: false
+      - name: tags
+        label: 技術標籤
+        type: string
+        list: true
+      - name: image
+        label: 封面圖片
+        type: image
+        options:
+          media: images
+          path: project
+      - name: imageAlt
+        label: 圖片替代文字 (選填)
+        type: string
+      - name: links
+        label: 相關連結
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: 按鈕文字
+            type: string
+            required: true
+          - name: href
+            label: 連結網址
+            type: string
+            required: true
+
+  - name: friends
+    label: 友站列表 (Friends)
+    type: file
+    path: src/content/friends.yaml
+    list: true
+    fields:
+      - name: name
+        label: 友站名稱
+        type: string
+        required: true
+      - name: href
+        label: 網站連結
+        type: string
+      - name: description
+        label: 一句話介紹
+        type: text
+      - name: avatar
+        label: 頭像圖片或外部網址
+        type: image
+        options:
+          media: images
+          path: friend
+      - name: order
+        label: 排序權重 (選填)
+        type: number
+
+  - name: interests
+    label: 興趣分區標題設定
+    type: file
+    path: src/content/interests.yaml
+    list: true
+    fields:
+      - name: id
+        label: 分區 ID (請勿隨意修改)
+        type: string
+        required: true
+      - name: order
+        label: 排序
+        type: number
+      - name: title
+        label: 標題
+        type: string
+        required: true
+      - name: description
+        label: 副標簡介
+        type: text
+        required: true
+
+  - name: experience
+    label: 個人經歷與技能 (About)
+    type: file
+    path: src/content/experience.yaml
+    fields:
+      - name: education
+        label: 學歷
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: id
+            label: ID
+            type: string
+            required: true
+          - name: order
+            label: 排序
+            type: number
+          - name: period
+            label: 期間
+            type: string
+          - name: title
+            label: 學校名稱
+            type: string
+            required: true
+          - name: details
+            label: 細項
+            type: object
+            list: true
+            fields:
+              - name: period
+                label: 年份 (選填)
+                type: string
+              - name: text
+                label: 內容
+                type: string
+                required: true
+      - name: competitions
+        label: 比賽
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: id
+            label: ID
+            type: string
+            required: true
+          - name: order
+            label: 排序
+            type: number
+          - name: period
+            label: 期間
+            type: string
+          - name: title
+            label: 分類標題
+            type: string
+            required: true
+          - name: details
+            label: 比賽紀錄
+            type: object
+            list: true
+            fields:
+              - name: period
+                label: 年份
+                type: string
+              - name: text
+                label: 內容
+                type: string
+                required: true
+      - name: clubs
+        label: 社團
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: id
+            label: ID
+            type: string
+            required: true
+          - name: order
+            label: 排序
+            type: number
+          - name: period
+            label: 期間
+            type: string
+          - name: title
+            label: 社團名稱
+            type: string
+            required: true
+          - name: details
+            label: 細項
+            type: object
+            list: true
+            fields:
+              - name: period
+                label: 年份
+                type: string
+              - name: text
+                label: 內容
+                type: string
+                required: true
+      - name: work
+        label: 工作
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: id
+            label: ID
+            type: string
+            required: true
+          - name: order
+            label: 排序
+            type: number
+          - name: period
+            label: 期間
+            type: string
+          - name: title
+            label: 工作內容
+            type: string
+            required: true
+      - name: skills
+        label: 技能標籤
+        type: string
+        list: true
+
+  - name: site
+    label: 網站基本設定與歌單
+    type: file
+    path: src/content/site.yaml
+    fields:
+      - name: name
+        label: 網站名稱
+        type: string
+        required: true
+      - name: avatar
+        label: 個人頭像
+        type: image
+        options:
+          media: images
+          path: profile
+      - name: avatarAlt
+        label: 頭像替代文字
+        type: string
+      - name: backgroundImage
+        label: 背景圖片
+        type: image
+        options:
+          media: images
+          path: profile
+      - name: aliases
+        label: 別名
+        type: string
+        list: true
+      - name: tagline
+        label: 首頁標語
+        type: string
+        list: true
+      - name: location
+        label: 所在地
+        type: string
+      - name: introduction
+        label: 關於我簡介段落
+        type: text
+        list: true
+      - name: musicIntro
+        label: 音樂區塊簡介
+        type: text
+      - name: music
+        label: 音樂播放清單
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title} - {artist}"
+        fields:
+          - name: order
+            label: 排序
+            type: number
+          - name: title
+            label: 歌名
+            type: string
+            required: true
+          - name: artist
+            label: 歌手
+            type: string
+            required: true
+          - name: duration
+            label: 時長 (MM:SS)
+            type: string
+          - name: color
+            label: 主色碼 (#hex)
+            type: string
+          - name: src
+            label: YouTube / Spotify 連結
+            type: string
+            required: true
+      - name: socials
+        label: 側邊欄社群按鈕
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: ID
+            type: string
+            required: true
+          - name: order
+            label: 排序
+            type: number
+          - name: platform
+            label: 平台
+            type: select
+            options:
+              values: [discord, github, twitter, x, instagram, link]
+          - name: label
+            label: 顯示名稱
+            type: string
+            required: true
+          - name: href
+            label: 外部連結 (與複製文字擇一)
+            type: string
+          - name: copyValue
+            label: 點擊複製文字 (與外部連結擇一)
+            type: string
+      - name: competitions
+        label: 首頁近期動態競賽清單
+        type: string
+        list: true

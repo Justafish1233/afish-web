@@ -1,0 +1,23 @@
+- id: reading
+  order: 1
+  title: 閱讀
+  description: 最近在讀的書、書評與喜歡的文字紀錄。
+  paragraphs: []
+  details: []
+  links: []
+
+- id: games
+  order: 2
+  title: 遊戲
+  description: 只要是劇情好的都感興趣，歡迎找我玩多人遊戲
+  paragraphs: []
+  details: []
+  links: []
+
+- id: vtuber
+  order: 3
+  title: Vtuber
+  description: 喜歡的 Vtuber、直播與追 V 日常心得。
+  paragraphs: []
+  details: []
+  links: []

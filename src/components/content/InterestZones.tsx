@@ -152,6 +152,8 @@ function BookSpineItem({
   const toneClass = SPINE_PALETTES[index % SPINE_PALETTES.length]
   const spineWidth = SPINE_WIDTHS[index % SPINE_WIDTHS.length]
   const spineHeight = SPINE_HEIGHTS[index % SPINE_HEIGHTS.length]
+  const isReading =
+    book.status === '在讀' || book.category.includes('在讀')
 
   return (
     <Reorder.Item
@@ -173,7 +175,11 @@ function BookSpineItem({
           style={shouldReduceMotion ? undefined : { scale, y }}
         >
           <Link
-            className={`bookshelf-spine ${toneClass}`}
+            className={
+              isReading
+                ? `bookshelf-spine ${toneClass} is-reading`
+                : `bookshelf-spine ${toneClass}`
+            }
             to="/interests/reading/$bookId"
             params={{ bookId: book.id }}
             draggable={false}
@@ -309,7 +315,10 @@ export function BookshelfSection({ books }: { books: BookItem[] }) {
                     <span className="shelf-badge">{previewBook.status}</span>
                   )}
                   {previewBook.category.map((cat) => (
-                    <span key={cat} className="shelf-tag">
+                    <span
+                      key={cat}
+                      className={cat === '在讀' ? 'shelf-tag is-reading' : 'shelf-tag'}
+                    >
                       {cat}
                     </span>
                   ))}

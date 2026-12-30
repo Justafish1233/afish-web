@@ -3651,6 +3651,14 @@ h3 {
   flex-shrink: 0;
 }
 
+.bookshelf-spine.is-reading .bookshelf-spine-colophon {
+  border-color: rgba(149, 209, 255, 0.75);
+  background: rgba(149, 209, 255, 0.24);
+  color: #e6f4ff;
+  opacity: 1;
+  box-shadow: 0 0 10px rgba(149, 209, 255, 0.3);
+}
+
 .spine-tone-midnight {
   background: linear-gradient(180deg, #212b3b 0%, #161c27 100%);
   color: #dde9f6;
@@ -3801,6 +3809,16 @@ h3 {
   border: 1px solid var(--line);
   color: var(--muted);
   font-size: 0.76rem;
+}
+
+.shelf-tag.is-reading {
+  border-color: rgba(149, 209, 255, 0.6);
+  background: rgba(149, 209, 255, 0.22);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 0 12px rgba(149, 209, 255, 0.16);
 }
 
 .shelf-rating {
